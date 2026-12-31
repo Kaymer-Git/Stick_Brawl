@@ -1,6 +1,6 @@
 # Stick Brawl
 
-A stickman brawler that runs in one HTML file: story, online rooms, local party, arcade, survival, expeditions (a run with upgrades and bosses), sports, a first-person duel and a workshop.
+A stickman brawler that runs in one HTML file: story, online rooms, local party, arcade, survival, a daily challenge, expeditions (a run with upgrades and bosses), sports, a first-person duel and a workshop.
 
 **Play:** open `stick-brawl.html` in a browser. Online play needs an internet connection. Invite links and phones need the files to be hosted on a web server.
 

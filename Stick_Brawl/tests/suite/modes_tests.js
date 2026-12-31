@@ -90,3 +90,24 @@ T('G_textLayout',()=>{const r={},bad=[],box=p=>{const A=anim(p),y=tagY(p,A)-A.tl
   if(r.pile[0]||r.pile[1]!='0111')bad.push('pile');if(r.pair[0]||r.pair[1]!='0100')bad.push('pair');if(r.apart[1]!='0000')bad.push('apart');
   ctx.font='13px system-ui';const s='A/D move · W jump · S+Jump drop · Shift guard · J attack · K special · J+K ULT',L=hintLines(s,200);r.lines=L.length;if(L.join(' · ')!==s||L.length<3||L.some(q=>ctx.measureText(q).width>200)||hintLines(s,5000).length!=1)bad.push('hint');
   DT=D;return bad.length?'FAIL '+bad+JSON.stringify(r):r});
+
+T('G_daily',()=>{const r={},bad=[],keep=[localStorage.getItem(DAILY_KEY),JSON.stringify(PROG)],eq=(k,a,b)=>{r[k]=a;if(JSON.stringify(a)!==JSON.stringify(b))bad.push(k)};
+  leaveSolo();GNT.on=0;sportMode='';localStorage.removeItem(DAILY_KEY);delete PROG.a.daily;const n=dayNow(),Q=JSON.stringify;
+  // the plan: the same for everybody, complete, no fighter or twist twice in a row of 15 / 8 days
+  eq('date',[dayNow(new Date(2026,11,30,0,1)),dayNow(new Date(2026,11,30,23,59)),dayNow(new Date(2027,0,1,12))],[1,1,3]);eq('fixed',Q(dayPlan(n))==Q(dayPlan(n)),true);
+  const D=[];for(let i=0;i<120;i++)D.push(dayPlan(i));eq('valid',D.every(P=>C[P.cls]&&P.cls!='custom'&&P.tw&&new Set(P.foes).size==3&&!P.foes.includes(P.cls)&&new Set(P.maps).size==3&&P.maps.every(m=>MAPS[m]&&!MAPS[m].custom)),true);
+  eq('spread',[new Set(D.slice(0,15).map(P=>P.cls)).size,new Set(D.slice(0,8).map(P=>P.tw.n)).size,new Set(D.map(P=>P.sd[0])).size],[15,8,120]);
+  // the same challenge twice = the same fight; the CPU level setting does not matter
+  const run=c=>{SET.cpu=c;leaveSolo();dayStart();state='play';cnt=0;for(let i=0;i<300&&state=='play';i++)step();return hashState(snap())};eq('same',run(0)===run(2),true);SET.cpu=1;eq('tries',dayRec(n).tries,2);
+  // every twist reaches the fight
+  const tw=[];for(const t of DTW){leaveSolo();dayStart();GNT.day={...GNT.day,tw:t};dayFight();state='play';cnt=0;for(let i=0;i<5;i++)step();const q=players[1],k=C[q.cls];tw.push(t.l!=null?rrLaw()==t.l:rrLaw()<0&&(t.ult?q.ult>=100&&players[0].ult>=100:t.spd?q.c.spd/k.spd>1.3&&players[0].c.spd/C[GNT.cls].spd>1.3:q.sz==1.4))}
+  eq('twists',tw.every(Boolean)&&tw.length,8);
+  // a cleared run, a worse one after it, sharing, the streak
+  const fin=w=>{state='play';players[w?1:0].alive=false;gntAfter()};leaveSolo();localStorage.removeItem(DAILY_KEY);daySave({n:n-1,score:9,wins:1,tries:4,str:6});eq('alive',dayStr(n),6);dayStart();
+  for(let i=0;i<3;i++){fin(1);if(i<2)$('gtb').onclick()}const o=dayRec(n);eq('won',[GNT.over,o.wins,o.tries,o.str,!!PROG.a.daily,!!PROG.a.week,o.score==GNT.score,$('gtsh').style.display,$('gtq').style.display],[1,3,1,7,true,true,true,'','none']);
+  $('gtb').onclick();fin(0);eq('kept',[dayRec(n).score==o.score,dayRec(n).wins,dayRec(n).tries,GNT.wins],[true,3,2,0]);
+  const s=dayShare(n);eq('share',[s.includes('Daily #'+n),s.includes('🟩🟩🟩'),s.includes('2 tries'),s.includes('7 days')],[true,true,true,true]);leaveSolo();
+  eq('gap',dayStr(n+2),0);eq('squares',[daySq(0),daySq(2)],['🟥⬜⬜','🟩🟩🟥']);localStorage.setItem(DAILY_KEY,'{"n":"x"}');eq('broken',dayLoad(),null);
+  $('dyb').onclick();r.card=[$('daily').classList.contains('on'),$('dygo').textContent];if(!r.card[0]||r.card[1]!='Play')bad.push('card');show('menu');
+  gntOpen('arcade');pickClass('monk');$('rb').onclick();state='play';GNT.lives=1;fin(0);eq('arcade',[$('gtsh').style.display,$('gtq').style.display,GNT.over],['none','',1]);leaveSolo();
+  if(keep[0]==null)localStorage.removeItem(DAILY_KEY);else localStorage.setItem(DAILY_KEY,keep[0]);for(const k in PROG)delete PROG[k];Object.assign(PROG,JSON.parse(keep[1]));progSave();return bad.length?'FAIL '+bad+JSON.stringify(r):r});

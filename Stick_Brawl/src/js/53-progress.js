@@ -11,7 +11,8 @@ const ACH=[['student','🎓','Student','Finish the tutorial'],['first','🥇','F
  ['flawless','✨','Untouchable','Finish a winning fight at full health'],['story','📖','Storyteller','Finish a Story Mode campaign'],['arcade','🏯','Champion','Clear Arcade'],['onelife','💎','No Mistakes','Clear Arcade without losing a fight'],
  ['surv5','♾','Survivor','Win 5 fights in one Survival run'],['surv10','🛡️','Unbreakable','Win 10 fights in one Survival run'],['online','🌐','Connected','Win an online match'],['duel','🥊','Knockout','Win a First-Person Duel on Hard'],
  ['runner','🏁','Free Runner','Finish a Parkour time trial'],['smith','🗡️','Blacksmith','Save a weapon in the Workshop'],
- ['boss','👹','Giant Slayer','Defeat a boss'],['run','🗺️','Explorer','Complete an Expedition']];
+ ['boss','👹','Giant Slayer','Defeat a boss'],['run','🗺️','Explorer','Complete an Expedition'],
+ ['daily','📅','Day Won','Win all three fights of a Daily Challenge'],['week','🔥','Seven in a Row','Play the Daily Challenge 7 days in a row']];
 /* UNLOCK TRACK: [points, kind, id, name, icon]. Kinds: p victory pose, h menu theme, c colour, t trail, n title. A lost match gives 1 point, a win 3.
    New rewards: add a row here, plus a pose in VPOSE, a hue in THEMES or a trail in trailFx(). Rows must stay sorted by points. */
 const ULK=[[3,'p','cheer','Cheer','up'],[7,'h','sunset','Sunset','sun'],[12,'t','petals','Petals','spark'],[18,'p','bow','Bow','up'],[25,'h','lagoon','Lagoon','sun'],[33,'c','#7dd3fc','Sky','drop'],

@@ -80,7 +80,7 @@ function step(){
       }}
     projs=projs.filter(q=>{if(q.life>0)return 1;if(q.spl){fx.push({x:q.x,y:q.y,r:q.spl,t:15});if(q.own&&state=='play'){plBlast(q.x,q.y,q.spl);propBlast(q.x,q.y,q.spl,q.dmg,q.o)}}return 0});   // splash orb blast
     if(state=='play'){
-      phTick();if(!bossOn()){sdTick();if(!(GNT.on&&GNT.mode=='run'))rrTick()}if(movesOn())habTick();const B=bz();
+      phTick();if(!bossOn()){sdTick();if(!(GNT.on&&(GNT.mode=='run'||GNT.mode=='daily'&&PH.tw<0)))rrTick()}if(movesOn())habTick();const B=bz();
       for(const p of players)if(isLoc(p)&&p.alive&&(p.hp<=0||p.y>H+150||p.x<B[0]||p.x>B[1]||(p.y<B[2]&&!p.us))){
         if(SPORT)sportFall(p);
         else if(p.bos&&p.hp>0&&bossBack(p)){}

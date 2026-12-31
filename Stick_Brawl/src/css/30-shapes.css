@@ -102,3 +102,10 @@ kbd,.foot kbd{border:0;border-bottom:3px solid #b5a9ee;border-radius:4px;backgro
 #mdl{display:grid;grid-template-columns:repeat(auto-fill,minmax(17em,1fr));gap:.6em;margin-top:1em}#mdl button{display:flex;flex-direction:column;gap:.15em;align-items:flex-start;text-align:left;padding:.7em 1.4em;white-space:normal}#mdl button.on{background:var(--cyan);color:var(--ink)}#mdl small{opacity:.85;line-height:1.3}
 #cok{opacity:.9;font-weight:600}#cot{max-width:46em;margin:0 auto .6em;text-align:left}#cot p{margin:.25em 0}#coc{display:flex;justify-content:center;gap:.8em;flex-wrap:wrap}#cos{margin:.9em auto;max-width:50em;opacity:.95}.rncard:disabled{opacity:.8;cursor:default}
 #pov.net :is(#pvn,#pvre,#pvq,#pvm2),#pov.net.guest #pvrm{display:none}
+
+/* ===== DAILY CHALLENGE (49-daily.js) ===== */
+#menu .sh.cal{--p:polygon(0 12%,18% 12%,18% 0,34% 0,34% 12%,66% 12%,66% 0,82% 0,82% 12%,100% 12%,100% 100%,0 100%);position:relative}.sh.cal svg{top:5%}
+#menu .sh.due::after{content:'';position:absolute;top:-.2em;right:.3em;width:1.05em;height:1.05em;border-radius:50%;background:var(--coral);border:.2em solid #fff;box-sizing:border-box}
+.dyc{width:60em}.dyc h3{margin:.9em 0 .4em;font:700 1.15em/1.1 var(--display);color:var(--gold)}#dyn{font-size:1.1em;opacity:.95}#dyp{display:grid;grid-template-columns:1fr 1.4fr;gap:1em}
+#dyf{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em}.dyc .badge{font-size:1em;padding:.55em 1.2em;text-align:left;background:var(--up)}.dytw{padding:.5em 1.4em;background:var(--up);clip-path:var(--slant);line-height:1.3}.dytw b,.dytw small{display:block}
+#dyr{margin:1.1em 0;text-align:center}.dyc .rrow .mb{width:auto;margin:0;min-width:11em}

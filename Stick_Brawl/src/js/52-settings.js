@@ -11,7 +11,7 @@ function applyAudio(){if(AC&&AC.master)try{AC.master.gain.setTargetAtTime(SET.mu
 const BGM_MIX=.55;   // music bus headroom: keeps the soundtrack under hits / UI clicks at equal slider positions
 function applySettings(){applyAudio();gfxSet();dbg=SET.debug?1:0}
 // every save-data key the game writes (Reset All Progress); workshop creations only when the box is ticked
-const PROGRESS_KEYS=()=>[SAVE_KEY,SAVE_V1,AURA_KEY,RACE_KEY,RACE_KEY2,'stickbrawl.pov',GNT_KEY,PROG_KEY,RUN_KEY,CO_KEY],CREATION_KEYS=()=>Object.values(WSK);
+const PROGRESS_KEYS=()=>[SAVE_KEY,SAVE_V1,AURA_KEY,RACE_KEY,RACE_KEY2,'stickbrawl.pov',GNT_KEY,DAILY_KEY,PROG_KEY,RUN_KEY,CO_KEY],CREATION_KEYS=()=>Object.values(WSK);
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
 function renderSettings(){
   const seg=(k,opts)=>'<div class="seg">'+opts.map(([v,l])=>'<button data-set="'+k+'" data-v="'+v+'" class="'+(String(SET[k])==String(v)?'on':'')+'">'+l+'</button>').join('')+'</div>';
@@ -49,7 +49,7 @@ function resetProgress(alsoCreations){
   if(sel=='custom'&&!C.custom)sel='ninja';
   renderSettings();toast('All progress has been reset.')}
 function openSettings(){if(state!='menu')return;renderSettings();show('settings')}
-function menuBest(){const B=gntBest(),top=(m,f)=>{for(const d of[2,1,0]){const b=B[dfKey(m,d)];if(b)return f(b)+(d==1?'':' ('+DF[d].n+')')}},t=[top('arcade',b=>'Arcade '+(b.score|0).toLocaleString('en-US')),top('survival',b=>'Survival '+b.wins+' wins'),top('run',b=>'Expedition '+(b.score|0).toLocaleString('en-US'))].filter(Boolean).join(' · ');$('gbest').textContent=t?'Best: '+t:'';$('tutb').classList.toggle('new',!PROG.tut)}   // menu card of Arcade / Survival
+function menuBest(){const B=gntBest(),top=(m,f)=>{for(const d of[2,1,0]){const b=B[dfKey(m,d)];if(b)return f(b)+(d==1?'':' ('+DF[d].n+')')}},t=[top('arcade',b=>'Arcade '+(b.score|0).toLocaleString('en-US')),top('survival',b=>'Survival '+b.wins+' wins'),top('run',b=>'Expedition '+(b.score|0).toLocaleString('en-US'))].filter(Boolean).join(' · ');$('gbest').textContent=t?'Best: '+t:'';$('tutb').classList.toggle('new',!PROG.tut);dayDue()}   // menu card of Arcade / Survival
 function closeSettings(){saveSettings();applySettings();show('menu')}
 function openGuide(){if(state!='menu')return;$('guide').scrollTop=0;show('guide')}
 $('setb').onclick=openSettings;$('gb').onclick=openGuide;$('setclose').onclick=closeSettings;$('gback').onclick=()=>show('menu');

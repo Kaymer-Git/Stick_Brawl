@@ -422,6 +422,13 @@ kbd,.foot kbd{border:0;border-bottom:3px solid #b5a9ee;border-radius:4px;backgro
 #mdl{display:grid;grid-template-columns:repeat(auto-fill,minmax(17em,1fr));gap:.6em;margin-top:1em}#mdl button{display:flex;flex-direction:column;gap:.15em;align-items:flex-start;text-align:left;padding:.7em 1.4em;white-space:normal}#mdl button.on{background:var(--cyan);color:var(--ink)}#mdl small{opacity:.85;line-height:1.3}
 #cok{opacity:.9;font-weight:600}#cot{max-width:46em;margin:0 auto .6em;text-align:left}#cot p{margin:.25em 0}#coc{display:flex;justify-content:center;gap:.8em;flex-wrap:wrap}#cos{margin:.9em auto;max-width:50em;opacity:.95}.rncard:disabled{opacity:.8;cursor:default}
 #pov.net :is(#pvn,#pvre,#pvq,#pvm2),#pov.net.guest #pvrm{display:none}
+
+/* ===== DAILY CHALLENGE (49-daily.js) ===== */
+#menu .sh.cal{--p:polygon(0 12%,18% 12%,18% 0,34% 0,34% 12%,66% 12%,66% 0,82% 0,82% 12%,100% 12%,100% 100%,0 100%);position:relative}.sh.cal svg{top:5%}
+#menu .sh.due::after{content:'';position:absolute;top:-.2em;right:.3em;width:1.05em;height:1.05em;border-radius:50%;background:var(--coral);border:.2em solid #fff;box-sizing:border-box}
+.dyc{width:60em}.dyc h3{margin:.9em 0 .4em;font:700 1.15em/1.1 var(--display);color:var(--gold)}#dyn{font-size:1.1em;opacity:.95}#dyp{display:grid;grid-template-columns:1fr 1.4fr;gap:1em}
+#dyf{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em}.dyc .badge{font-size:1em;padding:.55em 1.2em;text-align:left;background:var(--up)}.dytw{padding:.5em 1.4em;background:var(--up);clip-path:var(--slant);line-height:1.3}.dytw b,.dytw small{display:block}
+#dyr{margin:1.1em 0;text-align:center}.dyc .rrow .mb{width:auto;margin:0;min-width:11em}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-duel" viewBox="0 0 24 24"><path d="M7 3.500h8.500a4.500 4.500 0 0 1 4.500 4.500v3.500a5 5 0 0 1-3 4.600V17H7.500v-2.200A5.500 5.500 0 0 1 4 9.700V6.500a3 3 0 0 1 3-3z"/><path d="M7.500 18.300H17V21H7.500z"/><path d="M4.500 9.500h5.200a2 2 0 0 0 0-4" fill="none" stroke="var(--c)" stroke-width="1.400"/></symbol>
@@ -473,6 +480,7 @@ kbd,.foot kbd{border:0;border-bottom:3px solid #b5a9ee;border-radius:4px;backgro
    <button id="spcard" class="sh pen" style="--c:#5ddb7e;--d:#35bd63" title="Sports: parkour races, volleyball and soccer"><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cup"/></svg></i><b>Sports</b></button>
   </div>
   <div class="shr sm">
+   <button id="dyb" class="sh cal" style="--c:#ff7eb6;--d:#ee5a9c" title="Daily Challenge: a new fighter, twist and three rivals every day"><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg></i><b>Daily</b></button>
    <button id="grb" class="sh tri" style="--c:#ff9f43;--d:#f07f1e" title="Expedition: three acts, three bosses, upgrades on the way"><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flag"/></svg></i><b>Expedition</b></button>
    <button id="gab" class="sh stp" style="--c:#ff9f43;--d:#f07f1e" title="Arcade: beat 8 rivals in a row"><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-stick"/></svg></i><b>Arcade</b></button>
    <button id="gsb" class="sh dia" style="--c:#ff9f43;--d:#f07f1e" title="Survival: fight until you fall"><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg></i><b>Survival</b></button>
@@ -544,7 +552,9 @@ kbd,.foot kbd{border:0;border-bottom:3px solid #b5a9ee;border-radius:4px;backgro
 
 <div id="tlab" style="display:none"><button id="tlx" title="Reset positions (R)">↺ Reset</button><button id="tlu" title="Your meter is always full">★ Endless meter</button><button id="tlc" title="Special and dodge recharge at once">⏱ No cooldowns</button><button id="tlr" title="Control the dummy and record it">⏺ Record</button><button id="tlp" title="The dummy repeats the recording">▶ Play</button></div>
 <div id="tut"><div class="tuh"><span id="tuti"></span><span id="tutp"></span></div><h2 id="tutt"></h2><p id="tutd"></p><div class="tub"><button id="tuts">Skip step</button><button id="tutx">Leave tutorial</button></div></div>
-<div id="gnt" class="ov"><div id="gtl"></div><h1 id="gth"></h1><div id="gts"></div><div id="gtf"></div><div class="nxt"></div><div class="rrow"><button id="gtb" class="mb"></button><button id="gtq" class="mb">Change fighter</button><button id="gtm" class="mb">Main Menu</button></div></div>
+<div id="daily" class="ov"><div class="mcard dyc"><div class="mhead"><h1><svg aria-hidden="true"><use href="#i-star"/></svg>Daily Challenge</h1><button id="dyback">◀ Back</button></div>
+ <div id="dyn"></div><div id="dyp"></div><h3>Your rivals</h3><div id="dyf"></div><p id="dyr"></p><div class="rrow"><button id="dygo" class="mb go">Play</button><button id="dysh" class="mb">Copy result</button></div></div></div>
+<div id="gnt" class="ov"><div id="gtl"></div><h1 id="gth"></h1><div id="gts"></div><div id="gtf"></div><div class="nxt"></div><div class="rrow"><button id="gtb" class="mb"></button><button id="gtsh" class="mb" style="display:none">Copy result</button><button id="gtq" class="mb">Change fighter</button><button id="gtm" class="mb">Main Menu</button></div></div>
 <div id="run" class="ov"><div class="mcard runc"><div id="rnt"></div><h1 id="rnh"></h1><p id="rnm"></p><div id="rnc"></div><div id="rnu"></div><div class="nxt"></div><div class="rrow"><button id="rnb" class="mb">New run</button><button id="rnq" class="mb">Change fighter</button><button id="rnx" class="mb">Main Menu</button></div></div></div>
 <div id="coop" class="ov"><div class="mcard runc"><div id="cok"></div><h1 id="coh"></h1><p id="com"></p><div id="cot"></div><div id="coc"></div><div id="cos"></div><div class="nxt"></div><div class="rrow"><button id="cob" class="mb go"></button><button id="col" class="mb"></button></div></div></div>
 <div id="emob"><div id="emol"></div><button id="emot" aria-label="Emotes">💬</button></div><div id="emof" role="status"></div>
@@ -1059,7 +1069,7 @@ const enemies=p=>players.filter(t=>t!==p&&t.alive&&(!TM()||t.team!==p.team));
    A broker may lose or repeat a packet, and netRecv() needs every input exactly once and in order: so packets are numbered, acknowledged and sent again.
    Rooms are public to anyone who knows the code, and brokers can read what they carry: nothing private is ever sent (inputs, fighters, emotes).
    roomHost() and roomDial() return the object kept in `peer`; both kinds of connection look the same: open, metadata, on(), send(), close(). */
-const NET_VER='b3f2083c68';                                                    // fingerprint of the code (build.js): two different builds would drift apart
+const NET_VER='8284d399de';                                                    // fingerprint of the code (build.js): two different builds would drift apart
 // [address, ms a guest waits before trying it, ms between two packets]. Measured 2026-12-26: HiveMQ and Mosquitto deliver 30 packets a second, EMQX silently drops
 // everything above about 10 a second for one connection, so it comes last and its packets are bigger and rarer.
 const RLY={urls:[['wss://broker.hivemq.com:8884/mqtt',0,33],['wss://test.mosquitto.org:8081/mqtt',2500,33],['wss://broker.emqx.io:8084/mqtt',5000,125]],mk:u=>new MqSock(u),again:700,dead:12000,lead:4500};
@@ -3396,7 +3406,7 @@ function step(){
       }}
     projs=projs.filter(q=>{if(q.life>0)return 1;if(q.spl){fx.push({x:q.x,y:q.y,r:q.spl,t:15});if(q.own&&state=='play'){plBlast(q.x,q.y,q.spl);propBlast(q.x,q.y,q.spl,q.dmg,q.o)}}return 0});   // splash orb blast
     if(state=='play'){
-      phTick();if(!bossOn()){sdTick();if(!(GNT.on&&GNT.mode=='run'))rrTick()}if(movesOn())habTick();const B=bz();
+      phTick();if(!bossOn()){sdTick();if(!(GNT.on&&(GNT.mode=='run'||GNT.mode=='daily'&&PH.tw<0)))rrTick()}if(movesOn())habTick();const B=bz();
       for(const p of players)if(isLoc(p)&&p.alive&&(p.hp<=0||p.y>H+150||p.x<B[0]||p.x>B[1]||(p.y<B[2]&&!p.us))){
         if(SPORT)sportFall(p);
         else if(p.bos&&p.hp>0&&bossBack(p)){}
@@ -5717,42 +5727,44 @@ function storyStart(){
    Survival: endless rivals, your health carries over and only part of it heals between fights. GNT.sel = picking a fighter, GNT.on = a run is going.
    Fights use special HP / damage values, so they are not recorded as replays (see netBegin). */
 const GNT_KEY='stickbrawl.gauntlet.v1',GNT_N=8,GNT_HEAL=.3;
-const GNT_NM={arcade:'🏯 Arcade',survival:'♾ Survival',run:'🗺️ Expedition'};
+const GNT_NM={arcade:'🏯 Arcade',survival:'♾ Survival',run:'🗺️ Expedition',daily:'Daily Challenge'};
 function gntBest(){try{const o=JSON.parse(localStorage.getItem(GNT_KEY)||'null');return o&&typeof o=='object'?o:{}}catch(e){return{}}}
-function gntOpen(m){sportMode='';sportCpu=0;tagMode=chaseMode=teamMode=false;if(peer){peer.destroy();peer=null}conn=null;conns=[];host=true;cid=0;solo=0;localMode=1;story.on=0;$('code').textContent='';$('st').textContent='';
-  GNT.on=0;GNT.sel=m;toSelect()}
+function gntSolo(){sportMode='';sportCpu=0;tagMode=chaseMode=teamMode=false;if(peer){peer.destroy();peer=null}conn=null;conns=[];host=true;cid=0;solo=0;localMode=1;story.on=0;$('code').textContent='';$('st').textContent=''}   // leave any room: one player on this device
+function gntOpen(m){gntSolo();GNT.on=0;GNT.sel=m;toSelect()}
 function gntSelText(){const b=gntBest()[dfKey(GNT.sel,SET.cpu)];                             // select screen: texts of this mode
   $('rb').textContent='Start '+GNT_NM[GNT.sel].replace(/^\S+ /,'');$('mh').textContent='Every fight is in a different arena.';$('maps').classList.add('lock');
   $('ss').textContent=(GNT.sel=='run'?'Three acts, three bosses. Choose your way and collect upgrades; one defeat ends the run.':GNT.sel=='arcade'?'Beat '+GNT_N+' rivals in a row. The last one is a boss. You have 3 tries.':'Fight until you fall. You heal only '+GNT_HEAL*100+'% between fights.')+(b?'  Best: '+gntBestText(GNT.sel,b)+'.':'')}
 const gntBestText=(m,b)=>(m=='survival'?b.wins+' win'+(b.wins==1?'':'s')+', ':'')+(b.score|0).toLocaleString('en-US')+' points'+(C[b.cls]?' with '+C[b.cls].n:'');
 function gntFoes(cls){const L=Object.keys(C).filter(k=>k!='custom'&&k!==cls);for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L}
 function gntStart(c){const cls=rollPick(c).cls;if(GNT.sel=='run'){aiOn=1;runNew(cls=='custom'?rndClass():cls);return}Object.assign(GNT,{on:1,mode:GNT.sel,df:SET.cpu,cls,i:0,wins:0,score:0,lives:3,hp:null,ult:0,hb:null,bk:Object.keys(BOSS).sort(()=>Math.random()-.5),foes:gntFoes(cls),maps:gntFoes('').map((_,i)=>i%6).sort(()=>Math.random()-.5)});aiOn=1;gntFight()}
-function gntFoe(i){                                                           // difficulty curve -> the rival's line-up entry
+function gntFoe(i){if(GNT.mode=='daily')return dayFoe(i);                         // difficulty curve -> the rival's line-up entry
   while(GNT.foes.length<=i)GNT.foes.push(...gntFoes(GNT.cls));const cls=GNT.foes[i],k=C[cls],boss=GNT.mode=='arcade'?i==GNT_N-1:i%5==4,n=GNT.mode=='arcade'?i/(GNT_N-1):Math.min(1.4,i/12);
   if(boss){const K=GNT.bk||Object.keys(BOSS);return GNT.mode=='arcade'?bossEntry(K[0],300,1):bossEntry(K[(i/5|0)%K.length],Math.min(420,190+i*7),Math.min(1.3,.8+i*.02))}
   return{own:0,cls,ctrl:'ai',boss,name:'CPU '+(i+1),hp:Math.round(k.hp*(.75+.4*n)*(boss?1.35:1)),spd:boss?1.1:1,dark:boss,o:{aggr:.7+.75*n+(boss?.2:0),dmgx:.8+.4*n+(boss?.1:0)}}}
-function gntFight(){const F=dfFoe(gntFoe(GNT.i),GNT.df);setMap(F.boss?0:GNT.maps[GNT.i%GNT.maps.length]);GNT.f0=0;
+function gntFight(){if(GNT.mode=='daily'){dayFight();return}const F=dfFoe(gntFoe(GNT.i),GNT.df);setMap(F.boss?0:GNT.maps[GNT.i%GNT.maps.length]);GNT.f0=0;
   startList([{own:0,cls:GNT.cls,ctrl:'kb'},F],null,{lw:-1,su:-1,sn:0});const p=players[0];if(GNT.mode=='survival'&&GNT.hp!=null)p.hp=Math.min(p.mhp,GNT.hp);p.ult=GNT.ult||0;if(GNT.hb)p.hb=GNT.hb}
 function gntAfter(){                                                          // endKo(): the round is decided
   if(GNT.mode=='run'){runAfter();return}const p=players[0],q=players[1],w=p.alive&&!q.alive?1:q.alive&&!p.alive?-1:0,sec=fr/60;let head,sub,btn='Next fight',over=0;
   if(w>0){GNT.hb=p.hb;if(q.bos)ach('boss');const pts=Math.round((1000+500*Math.max(0,p.hp)/p.mhp+10*Math.max(0,60-sec))*(1+.1*GNT.i)*(q.bos?2:1));GNT.score+=pts;GNT.wins++;GNT.i++;GNT.ult=p.ult;progGauntlet(GNT,p);
     head='Victory!';sub='+'+pts.toLocaleString('en-US')+' points';
     if(GNT.mode=='survival'){const h=Math.min(p.mhp,p.hp+Math.round(p.mhp*GNT_HEAL));sub+=' · healed '+Math.round(h-p.hp)+' HP';GNT.hp=h}
+    else if(GNT.mode=='daily'){if(GNT.i>=DAY_N){head='🏆 Daily cleared!';over=1}}
     else if(GNT.i>=GNT_N){head='🏆 Arcade cleared!';over=1}}
   else if(!w){head='Double K.O.';sub='Nobody wins. Fight again!';btn='Fight again';if(GNT.mode=='survival')GNT.hp=Math.round(p.mhp*GNT_HEAL)}
   else if(GNT.mode=='arcade'&&--GNT.lives>0){head='Defeated';sub=GNT.lives+(GNT.lives==1?' try':' tries')+' left';btn='Try again';GNT.ult=p.ult}
-  else{head=GNT.mode=='arcade'?'Game over':'Run over';over=1}
-  if(over){const B=gntBest(),bk=dfKey(GNT.mode,GNT.df),b=B[bk],rec=!b||(GNT.mode=='survival'?GNT.wins>b.wins||GNT.wins==b.wins&&GNT.score>b.score:GNT.score>b.score);
+  else{head=GNT.mode=='arcade'?'Game over':GNT.mode=='daily'?'Defeated':'Run over';over=1}
+  if(over&&GNT.mode=='daily'){sub=dayOver();btn='Try again'}
+  else if(over){const B=gntBest(),bk=dfKey(GNT.mode,GNT.df),b=B[bk],rec=!b||(GNT.mode=='survival'?GNT.wins>b.wins||GNT.wins==b.wins&&GNT.score>b.score:GNT.score>b.score);
     if(rec&&GNT.wins){B[bk]={score:GNT.score,wins:GNT.wins,cls:GNT.cls};try{localStorage.setItem(GNT_KEY,JSON.stringify(B))}catch(e){}}
     sub=GNT.wins+' win'+(GNT.wins==1?'':'s')+' · '+GNT.score.toLocaleString('en-US')+' points'+(rec&&GNT.wins?' · New best!':b?' · Best: '+gntBestText(GNT.mode,b):'');btn='Play again'}
-  GNT.over=over;state='over';bgmJingle(w>0?'win':'lose');$('gth').textContent=head;$('gts').textContent=sub;$('gtb').textContent=btn;$('gtq').style.display=over?'':'none';
+  GNT.over=over;state='over';bgmJingle(w>0?'win':'lose');$('gth').textContent=head;$('gts').textContent=sub;$('gtb').textContent=btn;$('gtq').style.display=over&&GNT.mode!='daily'?'':'none';$('gtsh').style.display=over&&GNT.mode=='daily'?'':'none';
   $('gtl').textContent=GNT_NM[GNT.mode]+(okDf(GNT.df)==1?'':' · '+DF[GNT.df].n)+(over?'':' · Score '+GNT.score.toLocaleString('en-US')+(GNT.mode=='arcade'?' · Tries '+'❤'.repeat(GNT.lives):''));
   const F=over?null:dfFoe(gntFoe(GNT.i),GNT.df),k=F&&C[F.cls];$('gtf').innerHTML=F?'<div class="badge"><i style="'+artBg(k,F.boss?F.col:k.col,F.dark?2:0)+'"></i><div><b>'+(F.boss?'BOSS: '+F.name:'Next: '+esc(k.n))+'</b><small>'+(F.boss?'Leave the red zones, strike when it rests':esc(k.role))+' · '+F.hp+' HP</small></div></div>':'';
   setTimeout(()=>{if(GNT.on&&state=='over'){show('gnt');$('gtb').focus({preventScroll:true})}},450)}
-$('gtb').onclick=()=>{if(!GNT.on||state!='over')return;if(GNT.over){const c=GNT.cls;GNT.sel=GNT.mode;gntStart(c)}else gntFight()};
+$('gtb').onclick=()=>{if(!GNT.on||state!='over')return;if(GNT.over&&GNT.mode=='daily'){if(GNT.day.n==dayNow())dayStart();else{leaveSolo();dayOpen()}}else if(GNT.over){const c=GNT.cls;GNT.sel=GNT.mode;gntStart(c)}else gntFight()};
 $('gtq').onclick=()=>{if(GNT.on){GNT.on=0;GNT.sel=GNT.mode;toSelect()}};$('gtm').onclick=()=>leaveSolo();
 $('gab').onclick=()=>gntOpen('arcade');$('gsb').onclick=()=>gntOpen('survival');
-const gntHud=()=>GNT.mode=='run'?(RUN?runHud():'EXPEDITION'):GNT.mode=='arcade'?'ARCADE  ·  FIGHT '+(GNT.i+1)+' / '+GNT_N+'  ·  '+'❤'.repeat(GNT.lives)+dfTag(GNT.df):'SURVIVAL  ·  FIGHT '+(GNT.i+1)+dfTag(GNT.df);
+const gntHud=()=>GNT.mode=='daily'?dayHud():GNT.mode=='run'?(RUN?runHud():'EXPEDITION'):GNT.mode=='arcade'?'ARCADE  ·  FIGHT '+(GNT.i+1)+' / '+GNT_N+'  ·  '+'❤'.repeat(GNT.lives)+dfTag(GNT.df):'SURVIVAL  ·  FIGHT '+(GNT.i+1)+dfTag(GNT.df);
 /* ===================== STORY CUTSCENES: 3.6-4.2 s animated intro before every chapter =====================
    Flow: intro card -(Space/click)-> storyStart() spawns the fighters -> state 'cut' -> cutEnd() -> 'count' (countdown) -> 'play'.
    During 'cut' nothing is simulated: cutTick() (60 Hz, from step()) poses the REAL fighters (so every class keeps its own look and animation:
@@ -6672,6 +6684,49 @@ function loadWorkshop(){ // restore every creation from localStorage
   buildCustom()}
 forgeInit();loadWorkshop();
 
+/* ===================== DAILY CHALLENGE =====================
+   Everybody gets the same fighter, three rivals, arenas and twist for one local calendar day, without a server: all of it is worked out from the day number (dayPlan).
+   It runs on the Arcade chain (GNT.mode 'daily'): three one-round fights, a defeat ends the attempt, the best score of the day counts. The CPU is always Normal, so scores can be compared.
+   A twist is a law for the whole match (l = LAWS index, the same switch as a revenge twist) or values in the line-up. No rule of the simulation knows about this mode. */
+const DAILY_KEY='stickbrawl.daily.v1',DAY_N=3,DAY_0=Date.UTC(2026,11,29)/864e5;                       // challenge #1 = 30 December 2026
+const DTW=[0,1,2,3,4].map(l=>({l,n:LAWS[l].n,ic:LAWS[l].ic,d:LAWS[l].d})).concat([{n:'FULL POWER',ic:'⚡',d:'Everyone starts with a full ultimate',ult:100},{n:'FAST FEET',ic:'👟',d:'Everyone runs 35% faster',spd:1.35},{n:'GIANT RIVALS',ic:'🗿',d:'Rivals are huge and have 15% more health',sz:1.4,hp:1.15}]);
+const dayNow=(t=new Date())=>Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5-DAY_0;
+function dayRng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}      // its own generator: never touches rnd()
+function dayMix(L,r){L=[...L];for(let i=L.length-1;i>0;i--){const j=r()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L}
+function dayTurn(L,n,k){const b=Math.floor(n/L.length);return dayMix(L,dayRng(b*7919+k))[n-b*L.length]}                                           // everything in L comes once before anything repeats
+function dayPlan(n){const K=Object.keys(C).filter(k=>k!='custom'),r=dayRng(n*104729+17),cls=dayTurn(K,n,1),maps=dayMix([0,1,2,3,4,5],r);
+  return{n,cls,tw:dayTurn(DTW,n,2),foes:dayMix(K.filter(k=>k!=cls),r).slice(0,DAY_N),maps:maps.slice(0,DAY_N),sd:maps.map(()=>r()*4294967296>>>0)}}
+function dayLoad(){try{const o=JSON.parse(localStorage.getItem(DAILY_KEY)||'null');if(o&&typeof o=='object'&&Number.isInteger(o.n))return{n:o.n,score:o.score|0,wins:Math.max(0,Math.min(DAY_N,o.wins|0)),tries:o.tries|0,str:o.str|0}}catch(e){}return null}
+function daySave(o){try{localStorage.setItem(DAILY_KEY,JSON.stringify(o))}catch(e){}}
+const dayRec=n=>{const o=dayLoad();return o&&o.n==n?o:null},dayStr=n=>{const o=dayLoad();return o&&(o.n==n||o.n==n-1)?o.str:0};          // today's result · days in a row, still alive if yesterday was played
+const dayPts=v=>(v|0).toLocaleString('en-US')+' points',dayTries=v=>v+(v==1?' try':' tries');
+function dayStart(){const n=dayNow(),P=dayPlan(n),o=dayRec(n);daySave(o?{...o,tries:o.tries+1}:{n,score:0,wins:0,tries:1,str:dayStr(n)+1});
+  gntSolo();GNT.sel='';Object.assign(GNT,{on:1,mode:'daily',day:P,df:1,cls:P.cls,i:0,wins:0,score:0,lives:1,hp:null,ult:0,hb:null,over:0});aiOn=1;gntFight()}
+function dayFoe(i){const P=GNT.day,cls=P.foes[i],k=C[cls],n=i/(DAY_N-1),t=P.tw;
+  return{own:0,cls,ctrl:'ai',name:'CPU '+(i+1),hp:Math.round(k.hp*(.8+.3*n)*(t.hp||1)),spd:t.spd||1,o:{aggr:.8+.6*n,dmgx:.85+.3*n,...(t.sz?{sz:t.sz}:{})}}}
+function dayFight(){const P=GNT.day,t=P.tw;setMap(P.maps[GNT.i]);                                      // gntFight() of this mode
+  startList([{own:0,cls:P.cls,ctrl:'kb',spd:t.spd||1},dayFoe(GNT.i)],P.sd[GNT.i],{lw:-1,su:-1,sn:0,tw:t.l==null?-1:t.l});players[0].ult=Math.max(GNT.ult||0,t.ult||0);players[1].ult=t.ult||0;if(GNT.hb)players[0].hb=GNT.hb}
+function dayOver(){                                                          // the attempt is over: keep the best of its day, returns the line under the headline
+  const n=GNT.day.n,o=dayRec(n)||{n,score:0,wins:0,tries:1,str:1},rec=GNT.score>o.score;if(rec){o.score=GNT.score;o.wins=GNT.wins}daySave(o);if(GNT.wins>=DAY_N){progWin(GNT.cls);ach('daily')}if(o.str>=7)ach('week');
+  return GNT.wins+' of '+DAY_N+' wins · '+dayPts(GNT.score)+(rec?' · New best today!':o.score?' · Best today: '+dayPts(o.score):'')}
+const daySq=w=>'🟩'.repeat(w)+(w<DAY_N?'🟥'+'⬜'.repeat(DAY_N-1-w):'');
+function dayShare(n){const P=dayPlan(n),o=dayRec(n);if(!o)return'';const web=/^https?:$/.test(location.protocol)?'\n'+location.origin+location.pathname:'';
+  return'Stick Brawl Daily #'+n+'\n'+C[P.cls].n+' · '+P.tw.ic+' '+P.tw.n+'\n'+daySq(o.wins)+' '+dayPts(o.score)+'\n'+dayTries(o.tries)+(o.str>1?' · 🔥 '+o.str+' days in a row':'')+web}
+function dayCopy(b,n){const t=dayShare(n);if(!t)return;copy(t);const s=b.textContent;if(s=='Copied!')return;b.textContent='Copied!';setTimeout(()=>b.textContent=s,1400)}
+const dayHud=()=>'DAILY #'+GNT.day.n+'  ·  FIGHT '+(GNT.i+1)+' / '+DAY_N+'  ·  '+GNT.day.tw.n;
+const DUI={n:0};
+function dayRender(){const n=DUI.n=dayNow(),P=dayPlan(n),o=dayRec(n),s=dayStr(n),bg=(c,x)=>'<div class="badge"><i style="'+artBg(C[c],C[c].col,0)+'"></i><div><b>'+esc(C[c].n)+'</b><small>'+x+'</small></div></div>';
+  $('dyn').textContent='#'+n+' · '+new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  $('dyp').innerHTML='<div><h3>You play</h3>'+bg(P.cls,esc(C[P.cls].role))+'</div><div><h3>Today\'s twist</h3><div class="dytw"><b>'+P.tw.ic+' '+P.tw.n+'</b><small>'+P.tw.d+'</small></div></div>';
+  $('dyf').innerHTML=P.foes.map((c,i)=>bg(c,'Fight '+(i+1)+' · '+esc(MAPS[P.maps[i]].n))).join('');
+  $('dyr').textContent=(o?daySq(o.wins)+'  Best today: '+dayPts(o.score)+' · '+dayTries(o.tries):'Win all three fights. One defeat ends the attempt, but you can try again all day.')+(s?' · 🔥 '+s+(s==1?' day':' days in a row'):'');
+  $('dygo').textContent=o?'Try again':'Play';$('dysh').style.display=o?'':'none'}
+function dayOpen(){if(state!='menu')return;show('daily');dayRender();$('dygo').focus({preventScroll:true})}
+const dayDue=()=>$('dyb').classList.toggle('due',!dayRec(dayNow()));                                   // menu button: a dot until today's challenge was played
+$('dyb').onclick=dayOpen;$('dyback').onclick=()=>show('menu');$('dysh').onclick=e=>dayCopy(e.currentTarget,DUI.n);
+$('dygo').onclick=()=>{if(state!='menu')return;if(DUI.n!=dayNow()){dayRender();return}dayStart()};     // past midnight: show the new challenge first
+$('gtsh').onclick=e=>{if(GNT.on&&GNT.over&&GNT.mode=='daily')dayCopy(e.currentTarget,GNT.day.n)};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('daily').classList.contains('on'))show('menu')});
 /* ===================== GRANDMASTER FINALE: the honorable ending of Story Mode =====================
    Chapter 10 won -> storyCheck() calls finStart() instead of the KO card. state 'fin' (nothing is simulated):
      1. HONOR (in the Titan's arena): the Titan staggers and drops to one knee, head bowed; the hero walks up; two lines of dialogue;
@@ -6818,7 +6873,7 @@ function applyAudio(){if(AC&&AC.master)try{AC.master.gain.setTargetAtTime(SET.mu
 const BGM_MIX=.55;   // music bus headroom: keeps the soundtrack under hits / UI clicks at equal slider positions
 function applySettings(){applyAudio();gfxSet();dbg=SET.debug?1:0}
 // every save-data key the game writes (Reset All Progress); workshop creations only when the box is ticked
-const PROGRESS_KEYS=()=>[SAVE_KEY,SAVE_V1,AURA_KEY,RACE_KEY,RACE_KEY2,'stickbrawl.pov',GNT_KEY,PROG_KEY,RUN_KEY,CO_KEY],CREATION_KEYS=()=>Object.values(WSK);
+const PROGRESS_KEYS=()=>[SAVE_KEY,SAVE_V1,AURA_KEY,RACE_KEY,RACE_KEY2,'stickbrawl.pov',GNT_KEY,DAILY_KEY,PROG_KEY,RUN_KEY,CO_KEY],CREATION_KEYS=()=>Object.values(WSK);
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
 function renderSettings(){
   const seg=(k,opts)=>'<div class="seg">'+opts.map(([v,l])=>'<button data-set="'+k+'" data-v="'+v+'" class="'+(String(SET[k])==String(v)?'on':'')+'">'+l+'</button>').join('')+'</div>';
@@ -6856,7 +6911,7 @@ function resetProgress(alsoCreations){
   if(sel=='custom'&&!C.custom)sel='ninja';
   renderSettings();toast('All progress has been reset.')}
 function openSettings(){if(state!='menu')return;renderSettings();show('settings')}
-function menuBest(){const B=gntBest(),top=(m,f)=>{for(const d of[2,1,0]){const b=B[dfKey(m,d)];if(b)return f(b)+(d==1?'':' ('+DF[d].n+')')}},t=[top('arcade',b=>'Arcade '+(b.score|0).toLocaleString('en-US')),top('survival',b=>'Survival '+b.wins+' wins'),top('run',b=>'Expedition '+(b.score|0).toLocaleString('en-US'))].filter(Boolean).join(' · ');$('gbest').textContent=t?'Best: '+t:'';$('tutb').classList.toggle('new',!PROG.tut)}   // menu card of Arcade / Survival
+function menuBest(){const B=gntBest(),top=(m,f)=>{for(const d of[2,1,0]){const b=B[dfKey(m,d)];if(b)return f(b)+(d==1?'':' ('+DF[d].n+')')}},t=[top('arcade',b=>'Arcade '+(b.score|0).toLocaleString('en-US')),top('survival',b=>'Survival '+b.wins+' wins'),top('run',b=>'Expedition '+(b.score|0).toLocaleString('en-US'))].filter(Boolean).join(' · ');$('gbest').textContent=t?'Best: '+t:'';$('tutb').classList.toggle('new',!PROG.tut);dayDue()}   // menu card of Arcade / Survival
 function closeSettings(){saveSettings();applySettings();show('menu')}
 function openGuide(){if(state!='menu')return;$('guide').scrollTop=0;show('guide')}
 $('setb').onclick=openSettings;$('gb').onclick=openGuide;$('setclose').onclick=closeSettings;$('gback').onclick=()=>show('menu');
@@ -6876,7 +6931,8 @@ const ACH=[['student','🎓','Student','Finish the tutorial'],['first','🥇','F
  ['flawless','✨','Untouchable','Finish a winning fight at full health'],['story','📖','Storyteller','Finish a Story Mode campaign'],['arcade','🏯','Champion','Clear Arcade'],['onelife','💎','No Mistakes','Clear Arcade without losing a fight'],
  ['surv5','♾','Survivor','Win 5 fights in one Survival run'],['surv10','🛡️','Unbreakable','Win 10 fights in one Survival run'],['online','🌐','Connected','Win an online match'],['duel','🥊','Knockout','Win a First-Person Duel on Hard'],
  ['runner','🏁','Free Runner','Finish a Parkour time trial'],['smith','🗡️','Blacksmith','Save a weapon in the Workshop'],
- ['boss','👹','Giant Slayer','Defeat a boss'],['run','🗺️','Explorer','Complete an Expedition']];
+ ['boss','👹','Giant Slayer','Defeat a boss'],['run','🗺️','Explorer','Complete an Expedition'],
+ ['daily','📅','Day Won','Win all three fights of a Daily Challenge'],['week','🔥','Seven in a Row','Play the Daily Challenge 7 days in a row']];
 /* UNLOCK TRACK: [points, kind, id, name, icon]. Kinds: p victory pose, h menu theme, c colour, t trail, n title. A lost match gives 1 point, a win 3.
    New rewards: add a row here, plus a pose in VPOSE, a hue in THEMES or a trail in trailFx(). Rows must stay sorted by points. */
 const ULK=[[3,'p','cheer','Cheer','up'],[7,'h','sunset','Sunset','sun'],[12,'t','petals','Petals','spark'],[18,'p','bow','Bow','up'],[25,'h','lagoon','Lagoon','sun'],[33,'c','#7dd3fc','Sky','drop'],
