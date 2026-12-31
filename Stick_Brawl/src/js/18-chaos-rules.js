@@ -107,17 +107,18 @@ function rrWorld(){if(!RR.b||rrLaw()!=2)return;const p=players[RR.b.id];if(!p||!
   ctx.font='bold 17px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='#000';const s=String(Math.ceil(f/60));
   ctx.strokeText(s,21,3);ctx.fillStyle=f<120?'#ef4444':'#fde68a';ctx.fillText(s,21,3);ctx.restore()}
 function rrScreen(){const L=rrLaw();if(L<0||state=='menu')return;const Lw=LAWS[L],tw=PH.tw>=0,left=Math.max(0,Math.ceil((RR_T-RR.t)/60)),pop=RR.t<24?1+.25*(1-RR.t/24):1;
+  if(!CH.on||RR.t>=100||state!='play'){                                                      // Chaser Tag: the announcement takes the banner's place
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.translate(W/2,CH.on?182:122);ctx.scale(pop,pop);   // Chaser Tag: below the match timer
   const txt=(tw?'🎲 TWIST: ':'📜 ')+Lw.ic+' '+Lw.n+'  ·  '+Lw.d;ctx.font='bold 15px system-ui';const pw=tw?100:70,bw=ctx.measureText(txt).width+pw+50,bh=30;
   glowSpr(ctx,'law'+Math.round(bw),Math.ceil(bw)+60,bh+60,(c,k)=>{const g=c.createLinearGradient(0,-bh/2,0,bh/2);g.addColorStop(0,'#fde68a');g.addColorStop(.5,'#f59e0b');g.addColorStop(1,'#b45309');
     c.shadowColor='rgba(251,191,36,.75)';c.shadowBlur=14*k;c.fillStyle=g;c.beginPath();c.roundRect?c.roundRect(-bw/2,-bh/2,bw,bh,15):c.rect(-bw/2,-bh/2,bw,bh);c.fill();
     c.shadowBlur=0;c.strokeStyle='#fff7d6';c.lineWidth=1.5;c.stroke()});ctx.fillStyle='#3b1d00';ctx.fillText(txt,-(pw+2)/2,1);
   ctx.fillStyle='rgba(59,29,0,.85)';ctx.beginPath();ctx.roundRect?ctx.roundRect(bw/2-pw-6,-bh/2+4,pw,bh-8,11):ctx.rect(bw/2-pw-6,-bh/2+4,pw,bh-8);ctx.fill();
-  ctx.font='bold 13px system-ui';ctx.fillStyle=!tw&&left<=5&&fr%30<15?'#fca5a5':'#fde68a';ctx.fillText(tw?'ALL MATCH':'⏱ '+left+'s',bw/2-6-pw/2,1);ctx.restore();
+  ctx.font='bold 13px system-ui';ctx.fillStyle=!tw&&left<=5&&fr%30<15?'#fca5a5':'#fde68a';ctx.fillText(tw?'ALL MATCH':'⏱ '+left+'s',bw/2-6-pw/2,1);ctx.restore()}
   if(RR.t<100&&state=='play'){const k=RR.t/100,al=k<.15?k/.15:k>.75?(1-k)/.25:1,s=(tw?'🎲 TWIST: ':'📜 NEW LAW: ')+Lw.ic+' '+Lw.n;   // law announcement
     ctx.save();ctx.globalAlpha=al;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 '+Math.round(44*(1+.2*Math.max(0,1-RR.t/12)))+'px system-ui';
-    ctx.lineWidth=7;ctx.strokeStyle='#3b1d00';ctx.strokeText(s,W/2,H/2-158);ctx.fillStyle=Lw.col;ctx.fillText(s,W/2,H/2-158);
-    ctx.font='bold 20px system-ui';ctx.lineWidth=5;ctx.strokeText(Lw.d,W/2,H/2-118);ctx.fillStyle='#fde68a';ctx.fillText(Lw.d,W/2,H/2-118);ctx.restore()}}
+    ctx.lineWidth=7;ctx.strokeStyle='#3b1d00';ctx.strokeText(s,W/2,H/2-170);ctx.fillStyle=Lw.col;ctx.fillText(s,W/2,H/2-170);
+    ctx.font='bold 20px system-ui';ctx.lineWidth=5;ctx.strokeText(Lw.d,W/2,H/2-131);ctx.fillStyle='#fde68a';ctx.fillText(Lw.d,W/2,H/2-131);ctx.restore()}}
 // ---- drawing: barriers (world), alarm overlay (screen), weapons ----
 function sdWorld(){if(!SD.on)return;ctx.save();
   for(let i=0;i<2;i++){const x=i?SD.R:SD.L,s=i?1:-1;

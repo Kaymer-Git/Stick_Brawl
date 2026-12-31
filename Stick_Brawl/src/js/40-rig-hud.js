@@ -212,4 +212,5 @@ function drawHUD(){ // up to 4 panels: class swatch + name, health (with damage 
     ctx.restore()});
   ctx.font='bold 14px system-ui';ctx.fillStyle='#fff';ctx.textAlign='center';
   if(CH.on)return;                                                                                // 🏃 Chaser Tag: chScreen draws the timer in that spot
+  if(TUT.on)return;                                                                               // the tutorial card sits in that spot
   ctx.fillText(story.on?'CHAPTER '+(story.stage+1)+' / '+STORY.length+'  ·  '+STORY[story.stage].t.toUpperCase()+(story.asl?'  ·  ASSIST '+story.asl:''):solo?'TRAINING MODE  ·  Esc to leave':COOP.on?COOP.hud:GNT.on?gntHud():'ROUND '+rn+'  ·  first to '+winNeed()+''+(TM()?'  ·  2v2':n>2?'  ·  free-for-all':''),W/2,86)}

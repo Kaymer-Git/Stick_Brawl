@@ -1059,7 +1059,7 @@ const enemies=p=>players.filter(t=>t!==p&&t.alive&&(!TM()||t.team!==p.team));
    A broker may lose or repeat a packet, and netRecv() needs every input exactly once and in order: so packets are numbered, acknowledged and sent again.
    Rooms are public to anyone who knows the code, and brokers can read what they carry: nothing private is ever sent (inputs, fighters, emotes).
    roomHost() and roomDial() return the object kept in `peer`; both kinds of connection look the same: open, metadata, on(), send(), close(). */
-const NET_VER='633825c8d7';                                                    // fingerprint of the code (build.js): two different builds would drift apart
+const NET_VER='b3f2083c68';                                                    // fingerprint of the code (build.js): two different builds would drift apart
 // [address, ms a guest waits before trying it, ms between two packets]. Measured 2026-12-26: HiveMQ and Mosquitto deliver 30 packets a second, EMQX silently drops
 // everything above about 10 a second for one connection, so it comes last and its packets are bigger and rarer.
 const RLY={urls:[['wss://broker.hivemq.com:8884/mqtt',0,33],['wss://test.mosquitto.org:8081/mqtt',2500,33],['wss://broker.emqx.io:8084/mqtt',5000,125]],mk:u=>new MqSock(u),again:700,dead:12000,lead:4500};
@@ -2189,17 +2189,18 @@ function rrWorld(){if(!RR.b||rrLaw()!=2)return;const p=players[RR.b.id];if(!p||!
   ctx.font='bold 17px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='#000';const s=String(Math.ceil(f/60));
   ctx.strokeText(s,21,3);ctx.fillStyle=f<120?'#ef4444':'#fde68a';ctx.fillText(s,21,3);ctx.restore()}
 function rrScreen(){const L=rrLaw();if(L<0||state=='menu')return;const Lw=LAWS[L],tw=PH.tw>=0,left=Math.max(0,Math.ceil((RR_T-RR.t)/60)),pop=RR.t<24?1+.25*(1-RR.t/24):1;
+  if(!CH.on||RR.t>=100||state!='play'){                                                      // Chaser Tag: the announcement takes the banner's place
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.translate(W/2,CH.on?182:122);ctx.scale(pop,pop);   // Chaser Tag: below the match timer
   const txt=(tw?'🎲 TWIST: ':'📜 ')+Lw.ic+' '+Lw.n+'  ·  '+Lw.d;ctx.font='bold 15px system-ui';const pw=tw?100:70,bw=ctx.measureText(txt).width+pw+50,bh=30;
   glowSpr(ctx,'law'+Math.round(bw),Math.ceil(bw)+60,bh+60,(c,k)=>{const g=c.createLinearGradient(0,-bh/2,0,bh/2);g.addColorStop(0,'#fde68a');g.addColorStop(.5,'#f59e0b');g.addColorStop(1,'#b45309');
     c.shadowColor='rgba(251,191,36,.75)';c.shadowBlur=14*k;c.fillStyle=g;c.beginPath();c.roundRect?c.roundRect(-bw/2,-bh/2,bw,bh,15):c.rect(-bw/2,-bh/2,bw,bh);c.fill();
     c.shadowBlur=0;c.strokeStyle='#fff7d6';c.lineWidth=1.5;c.stroke()});ctx.fillStyle='#3b1d00';ctx.fillText(txt,-(pw+2)/2,1);
   ctx.fillStyle='rgba(59,29,0,.85)';ctx.beginPath();ctx.roundRect?ctx.roundRect(bw/2-pw-6,-bh/2+4,pw,bh-8,11):ctx.rect(bw/2-pw-6,-bh/2+4,pw,bh-8);ctx.fill();
-  ctx.font='bold 13px system-ui';ctx.fillStyle=!tw&&left<=5&&fr%30<15?'#fca5a5':'#fde68a';ctx.fillText(tw?'ALL MATCH':'⏱ '+left+'s',bw/2-6-pw/2,1);ctx.restore();
+  ctx.font='bold 13px system-ui';ctx.fillStyle=!tw&&left<=5&&fr%30<15?'#fca5a5':'#fde68a';ctx.fillText(tw?'ALL MATCH':'⏱ '+left+'s',bw/2-6-pw/2,1);ctx.restore()}
   if(RR.t<100&&state=='play'){const k=RR.t/100,al=k<.15?k/.15:k>.75?(1-k)/.25:1,s=(tw?'🎲 TWIST: ':'📜 NEW LAW: ')+Lw.ic+' '+Lw.n;   // law announcement
     ctx.save();ctx.globalAlpha=al;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 '+Math.round(44*(1+.2*Math.max(0,1-RR.t/12)))+'px system-ui';
-    ctx.lineWidth=7;ctx.strokeStyle='#3b1d00';ctx.strokeText(s,W/2,H/2-158);ctx.fillStyle=Lw.col;ctx.fillText(s,W/2,H/2-158);
-    ctx.font='bold 20px system-ui';ctx.lineWidth=5;ctx.strokeText(Lw.d,W/2,H/2-118);ctx.fillStyle='#fde68a';ctx.fillText(Lw.d,W/2,H/2-118);ctx.restore()}}
+    ctx.lineWidth=7;ctx.strokeStyle='#3b1d00';ctx.strokeText(s,W/2,H/2-170);ctx.fillStyle=Lw.col;ctx.fillText(s,W/2,H/2-170);
+    ctx.font='bold 20px system-ui';ctx.lineWidth=5;ctx.strokeText(Lw.d,W/2,H/2-131);ctx.fillStyle='#fde68a';ctx.fillText(Lw.d,W/2,H/2-131);ctx.restore()}}
 // ---- drawing: barriers (world), alarm overlay (screen), weapons ----
 function sdWorld(){if(!SD.on)return;ctx.save();
   for(let i=0;i<2;i++){const x=i?SD.R:SD.L,s=i?1:-1;
@@ -4268,15 +4269,15 @@ function drawP(p,mine,dec){ // dec = x offset: draws a Hall-of-Mirrors copy (no 
   if(p.sb>0){ctx.strokeStyle='#fde047';ctx.lineWidth=2;for(let i=0;i<3;i++){ctx.globalAlpha=.6-i*.18;ctx.beginPath();
     ctx.moveTo(x-f*(14+i*10),y-12-i*14);ctx.lineTo(x-f*(34+i*10),y-12-i*14);ctx.stroke()}ctx.globalAlpha=1}
   if(SPORT){sportPlate(p,x,y,mine);return}
-  const bw=64+(sz-1)*40,bx=x-bw/2,byy=y-122*sz-(p.carry?46:0),r=Math.max(0,p.hp/p.mhp);
+  const bw=64+(sz-1)*40,bx=x-bw/2,byy=tagY(p,A)-(A.tl||0),r=Math.max(0,p.hp/p.mhp);
   ctx.fillStyle='#000a';ctx.fillRect(bx-1,byy-1,bw+2,10);
   ctx.fillStyle=hpCol(r,80,50);ctx.fillRect(bx,byy,bw*r,8);
   ctx.fillStyle='#000a';ctx.fillRect(bx-1,byy+10,bw+2,6);
   ctx.fillStyle=p.q>0?'#38bdf8':'#facc15';ctx.fillRect(bx,byy+11,bw*Math.max(0,1-p.q),4);
   ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.textAlign='center';
-  ctx.fillText(p.name+' '+p.c.n+(mine?'  ▼ YOU':'')+(p.pi?' ✦':''),x,byy-5);
-  if(phOn()&&PH.sn>=2&&unit(p)===PH.su)phBadge(x,byy-24,PH.sn);
-  if(p.wp){const W0=WPN[p.wp.k],yy=byy-(phOn()&&PH.sn>=2&&unit(p)===PH.su?42:22);ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillStyle=W0.col;ctx.fillText(W0.ic+' '+W0.n+' x'+p.wp.n,x,yy)}
+  ctx.fillText(tagText(p,mine),x,byy-5);
+  if(tagStreak(p))phBadge(x,byy-24,PH.sn);
+  if(p.wp){const W0=WPN[p.wp.k],yy=byy-(tagStreak(p)?42:22);ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillStyle=W0.col;ctx.fillText(W0.ic+' '+W0.n+' x'+p.wp.n,x,yy)}
 }
 /* ---------- ultimate entities ---------- */
 function floorAt(x){const s=PL.filter(q=>!q.gone&&x>q.x&&x<q.x+q.w).sort((a,b)=>a.y-b.y)[0];return s?s.y:H+20}
@@ -4383,6 +4384,26 @@ function drawHazards(){const X=MX(),x0=X[0]-400,span=X[1]-X[0]+800;
   const Wd=hzAct('wind');if(Wd){const k=hzK(Wd),d=Wd.dir;ctx.save();ctx.strokeStyle='#e0f2fe';ctx.lineCap='round';
     for(let i=0;i<46;i++){const sp=14+(i%5)*4,x=x0+((i*197+fr*sp*d)%span+span)%span,y=-420+((i*89)%(H+460))+Math.sin(fr*.05+i)*12,len=(40+(i%4)*25)*k;
       ctx.globalAlpha=(.12+.18*((i%3)/2))*k;ctx.lineWidth=1+(i%3);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-d*len,y);ctx.stroke()}ctx.restore()}}
+/* ===================== TEXT LAYOUT: nothing on screen covers a text =====================
+   Render-only. tagLayout(): fighters close together get their name plates stacked, the lower player number keeps its place; A.tl = the lift of a plate in px, eased.
+   hintDraw(): the controls line at the bottom breaks into several lines next to the training toolbar, whatever the size of the window. */
+const tagText=(p,mine)=>p.name+' '+p.c.n+(mine?'  ▼ YOU':'')+(p.pi?' ✦':''),tagStreak=p=>phOn()&&PH.sn>=2&&unit(p)===PH.su;
+const tagY=(p,A)=>A.ry-122*(p.sz||1)-(p.carry?46:0);                           // top of the health bar over a fighter
+function tagLayout(){                                                         // draw1(), before the fighters are drawn
+  if(SPORT)return;const put=[];
+  for(const p of players){const A=anim(p);if(!p.alive||p.cutHide){A.tl=0;continue}
+    const s=tagText(p,p===me);if(A.tls!==s){ctx.save();ctx.font='12px system-ui';A.tlw=ctx.measureText(s).width;A.tls=s;ctx.restore()}
+    const st=tagStreak(p),x=A.rx,w=Math.max(A.tlw,66+((p.sz||1)-1)*40,st?150:0,p.wp?110:0)/2+3,y=tagY(p,A),up=18+(st?16:0)+(p.wp?18:0);let l=0;   // plate = y-l-up .. y-l+17
+    for(let k=0;k<put.length;k++)for(const q of put)if(Math.abs(q.x-x)<q.w+w&&y-l-up<q.b&&y-l+17>q.t)l=y+17-q.t+2;                        // covers a plate: go above it
+    put.push({x,w,t:y-l-up,b:y-l+17});A.tl=A.tl==null?l:damp(A.tl,l,16,DT);if(Math.abs(A.tl-l)<.3)A.tl=l}}
+const HNT={t:-1e9,w:0};
+function hintRoom(){                                                         // free width for the line at the bottom left, in canvas px
+  const t=performance.now();if(t-HNT.t<400)return HNT.w;HNT.t=t;HNT.w=W-28;
+  const c=cv.getBoundingClientRect();if(c.width)for(const id of['tbar','tlab']){const e=$(id);if(e.style.display=='none')continue;const b=e.getBoundingClientRect();
+    if(b.width&&b.bottom>c.bottom-c.height*.2)HNT.w=Math.min(HNT.w,(b.left-c.left)*W/c.width-28)}
+  return HNT.w=Math.max(200,HNT.w)}
+function hintLines(s,w){const L=[];for(const q of s.split(' · ')){const a=L.length?L[L.length-1]+' · '+q:q;if(L.length&&ctx.measureText(a).width<=w)L[L.length-1]=a;else L.push(q)}return L}
+function hintDraw(s){if(!s)return;const L=hintLines(s,hintRoom());L.forEach((q,i)=>ctx.fillText(q,14,H-12-(L.length-1-i)*17))}
 function draw(){sportFx();if(sportSplit())sportDraw();else draw1();mystDraw()}
 function draw1(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
@@ -4420,6 +4441,7 @@ function draw1(){
   if(state=='cut'&&cut)cutWorld();
   if(state=='fin'&&fin)finWorld();                                                           // finale: kneeling Titan + hero                                                           // cutscene effects behind the fighters
   chAura();                                                                                  // 🏃 Chaser Tag: red aura behind the IT
+  tagLayout();
   if(SPORT=='race'&&raceState)raceBlit();
   else players.forEach(p=>{if(!p.alive||p.cutHide)return;if(p.cutA!=null){ctx.save();ctx.globalAlpha=p.cutA;drawP(p,p===me);ctx.restore()}else drawP(p,p===me)});
   ents.forEach(e=>{if(e.k=='mirror'&&e.alive&&players[e.o]&&players[e.o].alive)drawP(players[e.o],false,e.dx)});          // Hall of Mirrors copies
@@ -4471,7 +4493,7 @@ function draw1(){
   else if(fm>0){ctx.font='bold 90px system-ui';ctx.fillText(SPORT?'GO!':'FIGHT!',W/2,H/2-40)}
   else if(state=='ko'&&slowT<=0){ctx.font='bold 100px system-ui';ctx.fillText(koTxt,W/2,H/2-40)}
   ctx.font='13px system-ui';ctx.fillStyle='#fff7';ctx.textAlign='left';
-  ctx.fillText(SPORT?sportHint():TCH.on?'':keyMove()+' move · '+key('u')+' jump (wall-kick) · '+key('dn')+'+Jump drop · '+key('dg')+(movesOn()?' guard / air-dodge · ':' air-dodge · ')+key('a')+' attack · '+key('s')+' special · '+keyUlt()+' ULT'+(TG.on?' · '+key('tg')+' tag (mid-attack = assist)':'')+(CH.on?' · IT: land any hit to pass it on':'')+(stageProps.some(q=>q.k=='barrel')?' · '+key('dn')+'+'+key('a')+' lift barrel, '+key('a')+' throw':'')+' · ` debug',14,H-12);
+  hintDraw(SPORT?sportHint():TCH.on?'':keyMove()+' move · '+key('u')+' jump (wall-kick) · '+key('dn')+'+Jump drop · '+key('dg')+(movesOn()?' guard / air-dodge · ':' air-dodge · ')+key('a')+' attack · '+key('s')+' special · '+keyUlt()+' ULT'+(TG.on?' · '+key('tg')+' tag (mid-attack = assist)':'')+(CH.on?' · IT: land any hit to pass it on':'')+(stageProps.some(q=>q.k=='barrel')?' · '+key('dn')+'+'+key('a')+' lift barrel, '+key('a')+' throw':'')+' · ` debug');
   if(koFlash>0&&noFlash())koFlash=0;if(koFlash>0){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=Math.min(1,koFlash)*.75;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;koFlash-=RT/.16}   // KO white flash (~0.16 s)
 }
 function pip(x,y,on,col){ctx.beginPath();ctx.arc(x,y,9,0,7);if(on){ctx.fillStyle=col;ctx.fill()}else{ctx.strokeStyle='#fff8';ctx.lineWidth=2;ctx.stroke()}}
@@ -5200,6 +5222,7 @@ function drawHUD(){ // up to 4 panels: class swatch + name, health (with damage 
     ctx.restore()});
   ctx.font='bold 14px system-ui';ctx.fillStyle='#fff';ctx.textAlign='center';
   if(CH.on)return;                                                                                // 🏃 Chaser Tag: chScreen draws the timer in that spot
+  if(TUT.on)return;                                                                               // the tutorial card sits in that spot
   ctx.fillText(story.on?'CHAPTER '+(story.stage+1)+' / '+STORY.length+'  ·  '+STORY[story.stage].t.toUpperCase()+(story.asl?'  ·  ASSIST '+story.asl:''):solo?'TRAINING MODE  ·  Esc to leave':COOP.on?COOP.hud:GNT.on?gntHud():'ROUND '+rn+'  ·  first to '+winNeed()+''+(TM()?'  ·  2v2':n>2?'  ·  free-for-all':''),W/2,86)}
 /* ===== OFF-SCREEN RADAR: a magnifying bubble on the screen edge for every living fighter the camera has lost =====
    Presentation only: reads the drawn position (p.A) and the camera, writes nothing. Called from draw1() in screen space, under the HUD. */

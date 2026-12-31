@@ -81,3 +81,11 @@ T('G_cpuLevel',()=>{const s0=SET.cpu,b0=localStorage.getItem(GNT_KEY),r0=localSt
     state='over';rvStart();eq('rematch',lobby.list.map(s=>okDf(s.df)),[1,2,2])}
   finally{SET.cpu=s0;try{saveSettings()}catch(e){}RUN=null;for(const[k,v]of[[GNT_KEY,b0],[RUN_KEY,r0]])if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);leaveSolo();state='menu';players=[]}
   return bad.length?'FAIL '+bad+' '+JSON.stringify(r):r});
+
+T('G_textLayout',()=>{const r={},bad=[],box=p=>{const A=anim(p),y=tagY(p,A)-A.tl,w=Math.max(A.tlw,66)/2;return[A.rx-w,y-16,A.rx+w,y+16]},hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3],D=DT;
+  setup(0,[ai('ninja'),ai('mage'),ai('pyro'),ai('duelist')],'',5);state='play';cnt=0;DT=1/60;
+  const place=X=>{players.forEach((p,i)=>{const A=anim(p);A.rx=X[i];A.ry=500});for(let i=0;i<90;i++)tagLayout();const B=players.map(box);let n=0;B.forEach((a,i)=>B.forEach((b,j)=>{if(j>i&&hit(a,b))n++}));return[n,players.map(p=>Math.round(anim(p).tl)>0?1:0).join('')]};
+  r.pile=place([600,610,620,630]);r.pair=place([300,340,800,1000]);r.apart=place([100,400,700,1000]);
+  if(r.pile[0]||r.pile[1]!='0111')bad.push('pile');if(r.pair[0]||r.pair[1]!='0100')bad.push('pair');if(r.apart[1]!='0000')bad.push('apart');
+  ctx.font='13px system-ui';const s='A/D move · W jump · S+Jump drop · Shift guard · J attack · K special · J+K ULT',L=hintLines(s,200);r.lines=L.length;if(L.join(' · ')!==s||L.length<3||L.some(q=>ctx.measureText(q).width>200)||hintLines(s,5000).length!=1)bad.push('hint');
+  DT=D;return bad.length?'FAIL '+bad+JSON.stringify(r):r});

@@ -35,6 +35,7 @@ function draw1(){
   if(state=='cut'&&cut)cutWorld();
   if(state=='fin'&&fin)finWorld();                                                           // finale: kneeling Titan + hero                                                           // cutscene effects behind the fighters
   chAura();                                                                                  // 🏃 Chaser Tag: red aura behind the IT
+  tagLayout();
   if(SPORT=='race'&&raceState)raceBlit();
   else players.forEach(p=>{if(!p.alive||p.cutHide)return;if(p.cutA!=null){ctx.save();ctx.globalAlpha=p.cutA;drawP(p,p===me);ctx.restore()}else drawP(p,p===me)});
   ents.forEach(e=>{if(e.k=='mirror'&&e.alive&&players[e.o]&&players[e.o].alive)drawP(players[e.o],false,e.dx)});          // Hall of Mirrors copies
@@ -86,7 +87,7 @@ function draw1(){
   else if(fm>0){ctx.font='bold 90px system-ui';ctx.fillText(SPORT?'GO!':'FIGHT!',W/2,H/2-40)}
   else if(state=='ko'&&slowT<=0){ctx.font='bold 100px system-ui';ctx.fillText(koTxt,W/2,H/2-40)}
   ctx.font='13px system-ui';ctx.fillStyle='#fff7';ctx.textAlign='left';
-  ctx.fillText(SPORT?sportHint():TCH.on?'':keyMove()+' move · '+key('u')+' jump (wall-kick) · '+key('dn')+'+Jump drop · '+key('dg')+(movesOn()?' guard / air-dodge · ':' air-dodge · ')+key('a')+' attack · '+key('s')+' special · '+keyUlt()+' ULT'+(TG.on?' · '+key('tg')+' tag (mid-attack = assist)':'')+(CH.on?' · IT: land any hit to pass it on':'')+(stageProps.some(q=>q.k=='barrel')?' · '+key('dn')+'+'+key('a')+' lift barrel, '+key('a')+' throw':'')+' · ` debug',14,H-12);
+  hintDraw(SPORT?sportHint():TCH.on?'':keyMove()+' move · '+key('u')+' jump (wall-kick) · '+key('dn')+'+Jump drop · '+key('dg')+(movesOn()?' guard / air-dodge · ':' air-dodge · ')+key('a')+' attack · '+key('s')+' special · '+keyUlt()+' ULT'+(TG.on?' · '+key('tg')+' tag (mid-attack = assist)':'')+(CH.on?' · IT: land any hit to pass it on':'')+(stageProps.some(q=>q.k=='barrel')?' · '+key('dn')+'+'+key('a')+' lift barrel, '+key('a')+' throw':'')+' · ` debug');
   if(koFlash>0&&noFlash())koFlash=0;if(koFlash>0){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=Math.min(1,koFlash)*.75;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;koFlash-=RT/.16}   // KO white flash (~0.16 s)
 }
 function pip(x,y,on,col){ctx.beginPath();ctx.arc(x,y,9,0,7);if(on){ctx.fillStyle=col;ctx.fill()}else{ctx.strokeStyle='#fff8';ctx.lineWidth=2;ctx.stroke()}}

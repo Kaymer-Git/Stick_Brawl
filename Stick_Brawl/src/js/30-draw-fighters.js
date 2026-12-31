@@ -667,15 +667,15 @@ function drawP(p,mine,dec){ // dec = x offset: draws a Hall-of-Mirrors copy (no 
   if(p.sb>0){ctx.strokeStyle='#fde047';ctx.lineWidth=2;for(let i=0;i<3;i++){ctx.globalAlpha=.6-i*.18;ctx.beginPath();
     ctx.moveTo(x-f*(14+i*10),y-12-i*14);ctx.lineTo(x-f*(34+i*10),y-12-i*14);ctx.stroke()}ctx.globalAlpha=1}
   if(SPORT){sportPlate(p,x,y,mine);return}
-  const bw=64+(sz-1)*40,bx=x-bw/2,byy=y-122*sz-(p.carry?46:0),r=Math.max(0,p.hp/p.mhp);
+  const bw=64+(sz-1)*40,bx=x-bw/2,byy=tagY(p,A)-(A.tl||0),r=Math.max(0,p.hp/p.mhp);
   ctx.fillStyle='#000a';ctx.fillRect(bx-1,byy-1,bw+2,10);
   ctx.fillStyle=hpCol(r,80,50);ctx.fillRect(bx,byy,bw*r,8);
   ctx.fillStyle='#000a';ctx.fillRect(bx-1,byy+10,bw+2,6);
   ctx.fillStyle=p.q>0?'#38bdf8':'#facc15';ctx.fillRect(bx,byy+11,bw*Math.max(0,1-p.q),4);
   ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.textAlign='center';
-  ctx.fillText(p.name+' '+p.c.n+(mine?'  ▼ YOU':'')+(p.pi?' ✦':''),x,byy-5);
-  if(phOn()&&PH.sn>=2&&unit(p)===PH.su)phBadge(x,byy-24,PH.sn);
-  if(p.wp){const W0=WPN[p.wp.k],yy=byy-(phOn()&&PH.sn>=2&&unit(p)===PH.su?42:22);ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillStyle=W0.col;ctx.fillText(W0.ic+' '+W0.n+' x'+p.wp.n,x,yy)}
+  ctx.fillText(tagText(p,mine),x,byy-5);
+  if(tagStreak(p))phBadge(x,byy-24,PH.sn);
+  if(p.wp){const W0=WPN[p.wp.k],yy=byy-(tagStreak(p)?42:22);ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillStyle=W0.col;ctx.fillText(W0.ic+' '+W0.n+' x'+p.wp.n,x,yy)}
 }
 /* ---------- ultimate entities ---------- */
 function floorAt(x){const s=PL.filter(q=>!q.gone&&x>q.x&&x<q.x+q.w).sort((a,b)=>a.y-b.y)[0];return s?s.y:H+20}
