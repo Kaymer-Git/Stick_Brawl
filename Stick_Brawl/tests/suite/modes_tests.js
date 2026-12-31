@@ -62,3 +62,22 @@ T('G_sameFight',()=>{const g0=SET.gfx,h=[];                                  // 
   try{for(const q of['high','low']){SET.gfx=q;gfxSet();setup(1,[ai('ninja'),ai('tank'),ai('mage'),ai('pyro')],'',4711);const a=[];run(1500,i=>{if(i%100==0)draw();if(i%250==249)a.push(hashState(snap()))});
     MF={x:600,y:300,t:.1,a:0,v:1,z:1};draw();MF=null;h.push(a.join(','))}}
   finally{SET.gfx=g0;gfxSet()}return h[0].length&&h[0]===h[1]?'ok':'FAIL '+h.join(' / ')});
+
+T('G_cpuLevel',()=>{const s0=SET.cpu,b0=localStorage.getItem(GNT_KEY),r0=localStorage.getItem(RUN_KEY),r={},bad=[],eq=(n,a,b)=>{r[n]=a;if(JSON.stringify(a)!==JSON.stringify(b))bad.push(n)},quiet={lw:-1,su:-1,sn:0};
+  try{leaveSolo();localStorage.removeItem(GNT_KEY);localStorage.removeItem(RUN_KEY);RUN=null;
+    // the button: hidden with two local players, shown with a CPU and in Arcade, hidden for sports; it cycles through the three levels
+    const vis=()=>$('dfb').style.display!='none';SET.cpu=1;localN=2;$('lb').onclick();const v=[vis()];$('np').onclick();v.push(vis());sportMode='race';updMode();v.push(vis());sportMode='';localN=2;leaveSolo();gntOpen('arcade');v.push(vis());eq('shown',v,[false,true,false,true]);
+    const c=[];for(let i=0;i<3;i++){$('dfb').onclick();c.push($('dfb').textContent)}eq('cycle',c,['CPU: Hard','CPU: Easy','CPU: Normal']);
+    // Arcade: health, damage and speed follow the level; best scores are kept apart
+    const arc=d=>{leaveSolo();SET.cpu=d;gntOpen('arcade');pickClass('monk');GNT.foes=null;$('rb').onclick();GNT.foes[0]='tank';gntFight();const q=players[1];return[q.mhp,+(q.dmgx).toFixed(3),+(q.aggr).toFixed(3),gntHud().includes(d==0?'EASY':d==2?'HARD':'FIGHT')]};
+    const A=[0,1,2].map(arc),n=A[1];eq('arcade',A.map((a,i)=>[a[0]===Math.round(n[0]*(DF[i].hp||1)),Math.abs(a[1]-n[1]*(DF[i].dm||1))<.002,Math.abs(a[2]-n[2]*(DF[i].ag||1))<.002,a[3]]),[0,1,2].map(()=>[true,true,true,true]));
+    SET.cpu=1;state='play';GNT.wins=1;GNT.lives=1;players[0].alive=false;gntAfter();eq('best',Object.keys(gntBest()),['arcade_hard']);leaveSolo();
+    // Expedition: the run keeps the level it was started with, also after a reload
+    SET.cpu=0;gntOpen('run');runNew('monk');SET.cpu=2;eq('run',[RUN.df,runLoad().df],[0,0]);RUN=null;localStorage.removeItem(RUN_KEY);leaveSolo();
+    // Local Party: the level is in the line-up, in the replay and in a rematch; Normal adds nothing
+    const N=1500,play=()=>{const h=[];for(let k=0;k<N&&state!='over';k++){step();if(k%50==0)h.push(hashState(snap()))}return h.join()};
+    const go=d=>{leaveSolo();GNT.on=0;GNT.sel='';host=true;cid=0;localMode=1;solo=0;teamMode=tagMode=chaseMode=false;sportMode='';setMap(0);startList([{own:0,cls:'ninja',ctrl:'kb'},{own:0,cls:'mage',ctrl:'ai',...dfOf(d)},{own:0,cls:'tank',ctrl:'ai',...dfOf(d)}],321,quiet);const live=play(),R=decodeReplay(encodeReplay());playReplay(R);const again=play();stopReplay(1);return{live,same:live===again,d:R.list.map(e=>e.d==null?1:e.d)}};
+    const L=[0,1,2].map(go);eq('replay',L.map(x=>[x.same,x.d]),[[true,[1,0,0]],[true,[1,1,1]],[true,[1,2,2]]]);eq('differs',new Set(L.map(x=>x.live)).size,3);
+    state='over';rvStart();eq('rematch',lobby.list.map(s=>okDf(s.df)),[1,2,2])}
+  finally{SET.cpu=s0;try{saveSettings()}catch(e){}RUN=null;for(const[k,v]of[[GNT_KEY,b0],[RUN_KEY,r0]])if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);leaveSolo();state='menu';players=[]}
+  return bad.length?'FAIL '+bad+' '+JSON.stringify(r):r});

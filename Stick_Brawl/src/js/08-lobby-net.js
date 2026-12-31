@@ -137,7 +137,7 @@ function spawn(){
     p.pi=Math.min(3,L.slice(0,i).filter(q=>q.cls===s.cls).length);p.col=pcol(p.c.col,p.pi);
     cosApply(p,s);guardInit(p,rn>1&&old[i]);p.gma=p.ctrl!='ai'&&p.ctrl!='remote'&&p.ctrl!='net'&&p.ctrl!='rep'&&auraHas(s.cls);                                            // GRANDMASTER AURA (unlocked by beating Story Mode with this hero)
     if(s.team!=null)p.team=s.team;if(s.name)p.name=s.name;                                              // STORY overrides: team, name, HP, speed, dark clone, boss traits
-    if(s.hp){p.hp=p.mhp=s.hp}if(s.spd)p.c={...p.c,spd:p.c.spd*s.spd};if(s.dark){p.pi=2;p.col=pcol(p.c.col,2)}if(s.col)p.col=s.col;if(s.j)p.c={...p.c,jumps:p.c.jumps+s.j};if(s.o)Object.assign(p,COOP.on?dclone(s.o):s.o);
+    if(s.hp){p.hp=p.mhp=s.hp}if(s.spd)p.c={...p.c,spd:p.c.spd*s.spd};if(s.dark){p.pi=2;p.col=pcol(p.c.col,2)}if(s.col)p.col=s.col;if(s.j)p.c={...p.c,jumps:p.c.jumps+s.j};if(s.o)Object.assign(p,COOP.on?dclone(s.o):s.o);if(s.ctrl=='ai')dfPut(p,s.df);
     if(s.cx)p.c={...p.c,sp:{...p.c.sp,...s.cx}};                                                       // story-only special-move tuning (Master Duelist)
     if(story.on&&i==0){p.hp=p.mhp;p.ult=story.ult||0}                                                  // story: the hero starts EVERY chapter at full HP (ult meter carries over)
     return p}); // duplicate class => alternate palette
@@ -159,7 +159,7 @@ function startMatch(){ // host: everyone connected and ready
   const sd=newSeed(),ph=phFor(list),lm=lobbyMap();send({t:'go',list,map:lm,tm:teamMode,tg:tagMode,ch:chaseMode,sm:sportMode,mc:MAPS[lm].custom?MAPS[lm].code:0,sd,ph});startList(list,sd,ph)}   // ph = rivalry carry-over (crown / streak)
 function startLocal(){ // local party: P1 kb1, P2 kb2, P3/P4 gamepads (AI if no pad). Tag with 2 players: slots 0+1 = P1, 2+3 = P2
   aiOn=1;if(GNT.sel){gntStart(localPick[0]);return}if(sportMode&&sportCpu){startList([{own:0,...rollPick(localPick[0]),ctrl:'kb'}].concat(sportCpu==1?[{own:0,cls:rndClass(),ctrl:'ai'}]:[]));return}const pad=i=>typeof navigator!='undefined'&&navigator.getGamepads&&navigator.getGamepads()[i];
-  startList(localPick.map((c,i)=>{const o=localOwner(i);return{own:0,...rollPick(c),ctrl:o<2?['kb1','kb2'][o]:(pad(o-2)?'pad'+(o-2):'ai')}}))}
+  startList(localPick.map((c,i)=>{const o=localOwner(i),ai=o>1&&!pad(o-2);return{own:0,...rollPick(c),ctrl:o<2?['kb1','kb2'][o]:ai?'ai':'pad'+(o-2),...(ai&&!sportMode?dfOf(SET.cpu):{})}}))}
 // Round result (decided by the host): w = winning unit (player id, or team in 2v2), -1 = nobody
 function applyRend(w){if(state=='ko'||state=='over')return;state='ko';kc=110;koTxt=w<0?'DOUBLE K.O.':'K.O.!';if(w>=0)wins[w]++;phRound(w);snd(me&&w==unit(me)?'win':'ko')}
 function endKo(){if(COOP.on){coAfter();return}if(GNT.on){gntAfter();return}if(story.on){storyAfter();return}
@@ -194,7 +194,7 @@ $('rtw').onclick=()=>{const list=lobby.list&&noRd(lobby.list);if(!(host||localMo
   if(localMode||solo){startList(list,null,ph);return}
   NET.on=0;const sd=newSeed(),lm=lobbyMap();send({t:'go',list,map:lm,tm:teamMode,tg:tagMode,ch:chaseMode,sm:sportMode,mc:MAPS[lm].custom?MAPS[lm].code:0,sd,ph});startList(list,sd,ph)};
 // local lobby changes restart the lock-in sequence (the number / order of picks depends on them)
-const localRestart=()=>{if(!localMode||state!='sel')return;localPick=[];rbText();updPI()};
+const localRestart=()=>{if(!localMode||state!='sel')return;localPick=[];rbText();updPI();dfPaint()};
 $('np').onclick=()=>{if(state!='sel'||!localMode)return;localN=tagMode||sport24()?(localN==2?4:2):localN>=4?2:localN+1;$('np').textContent='Players: '+localN;localRestart()};   // Tag: 2 or 4
 $('tm').onclick=()=>{if(state!='sel'||!host||solo||story.on)return;if(!localMode){mdOpen();return}                                   // free-for-all -> 2v2 -> 🔁 Tag 2v2 -> 🏃 Chaser Tag -> 🏁 🏐 ⚽ -> free-for-all
   if(sportMode){sportMode={race:'volley',volley:'soccer',soccer:''}[sportMode];teamMode=sport24()}else if(chaseMode){chaseMode=false;sportMode='race'}else if(tagMode){tagMode=false;teamMode=false;chaseMode=true}else if(teamMode)tagMode=true;else teamMode=true;partnerPick=0;

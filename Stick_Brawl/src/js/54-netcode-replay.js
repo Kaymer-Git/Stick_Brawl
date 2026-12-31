@@ -62,7 +62,7 @@ function netBegin(list){ // startList(): set up rollback (online) and recording 
   if(!REP.on&&isOnline()&&!solo&&!story.on){NET.on=1;lagF=0;slowT=0;
     list.forEach((s,i)=>{if(COOP.on&&s.ctrl=='ai')return;(s.own===cid?NET.loc:NET.rem).push(i);NET.inp[i]=[];NET.used[i]=[];NET.conf[i]=0;NET.last[i]=0})}
   if(!REP.on&&!solo&&!story.on&&!GNT.on&&!COOP.on&&(NET.on||localMode)&&!(typeof roster!='undefined'&&roster.on)){REC.on=1;REC.in={};
-    REC.R={v:1,pd:1,cz:1,jx:1,sp:1,mv:2,di:1,sd:RS,map:mapId,mc:SPORT?(SAR&&MAPS[SAR].custom?MAPS[SAR].code:0):MAPS[mapId].custom?MAPS[mapId].code:0,...(SPORT&&SAR?{ar:SAR}:{}),tm:teamMode?1:0,tg:TG.on?1:0,ch:CH.on?1:0,sm:SPORT||0,...(SPORT&&SRV>=2?{sr:SRV}:{}),list:list.map(s=>({c:s.cls,ai:s.ctrl=='ai'?1:0,...(s.lk?{l:s.lk}:{})})),me:0,ph:{lw:PH.lw,su:PH.su,sn:PH.sn,tw:PH.tw,...(PH.ft==3?{ft:3}:{})}}}}
+    REC.R={v:1,pd:1,cz:1,jx:1,sp:1,mv:2,di:1,sd:RS,map:mapId,mc:SPORT?(SAR&&MAPS[SAR].custom?MAPS[SAR].code:0):MAPS[mapId].custom?MAPS[mapId].code:0,...(SPORT&&SAR?{ar:SAR}:{}),tm:teamMode?1:0,tg:TG.on?1:0,ch:CH.on?1:0,sm:SPORT||0,...(SPORT&&SRV>=2?{sr:SRV}:{}),list:list.map(s=>({c:s.cls,ai:s.ctrl=='ai'?1:0,...(s.ctrl=='ai'&&s.df!=null?{d:s.df}:{}),...(s.lk?{l:s.lk}:{})})),me:0,ph:{lw:PH.lw,su:PH.su,sn:PH.sn,tw:PH.tw,...(PH.ft==3?{ft:3}:{})}}}}
 function netIn(id){const t=TK,a=NET.inp[id];let b=a?a[t]:undefined;
   if(b==null)b=NET.quit[id]!=null&&t>=NET.quit[id]?0:(NET.last[id]||0)&~IN_EDGE;                    // predict: keep holding what they held
   if(NET.used[id])NET.used[id][t]=b;return b}
@@ -131,7 +131,7 @@ function playReplay(R,ret){
   solo=0;localMode=0;story.on=0;slowT=0;
   if(R.mc){if(!(MAPS[CUST]&&MAPS[CUST].code==R.mc)&&!installMap(decodeMap(R.mc),R.mc))return false;setMap(CUST)}else setMap(okSport(R.sm)?(MAPS[R.ar|0]&&(R.ar|0)<CUST?R.ar|0:0):R.map);   // sports: the arena (none recorded = the first one)
   teamMode=!!R.tm||!!R.tg;tagMode=!!R.tg&&R.list.length==4;chaseMode=!!R.ch&&!tagMode;if(chaseMode)teamMode=false;sportMode=okSport(R.sm);REP.R=R;REP.inp=R.inp;REP.speed=REP.speed||1;REP.paused=0;REP.done=0;REP.on=1;
-  startList(R.list.map(e=>({own:0,cls:e.c,ctrl:e.ai?'ai':'rep',lk:e.l})),R.sd>>>0,R.ph&&typeof R.ph=='object'?R.ph:{lw:-1,su:-1,sn:0});
+  startList(R.list.map(e=>({own:0,cls:e.c,ctrl:e.ai?'ai':'rep',lk:e.l,...dfOf(e.d)})),R.sd>>>0,R.ph&&typeof R.ph=='object'?R.ph:{lw:-1,su:-1,sn:0});
   show('');repHud();return true}
 function stopReplay(silent){if(!REP.on)return;REP.on=0;setBal(2);const S=REP.saved||{};REP.saved=null;repHud();
   solo=S.solo||0;localMode=S.localMode||0;story.on=S.story||0;teamMode=!!S.teamMode;tagMode=!!S.tagMode;chaseMode=!!S.chaseMode;sportMode=S.sportMode||'';SPORT=S.SPORT||'';sportCpu=S.sportCpu||0;raceState=S.raceState||null;volleyBall=S.volleyBall||null;soccerBall=S.soccerBall||null;TG=S.TG||{on:0,cd:[0,0]};CH=S.CH||{on:0};lobby.list=S.list||[];

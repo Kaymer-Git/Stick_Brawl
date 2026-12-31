@@ -2,9 +2,9 @@
    Both are menu overlays (the game state stays 'menu'). Preferences apply live and are saved by "Save & Close" (Esc does the same).
    SET.vol / SET.mute -> master GainNode every sound goes through.  SET.shake -> screen-shake multiplier in draw().
    SET.nums -> numeric damage pop-ups ('-12') on/off (text pop-ups like PARRY! stay).  SET.debug -> hitbox / animation debug view (same as the ` key). */
-const SET_KEY='stickbrawl.settings.v1',SET_DEF={vol:.8,music:.6,mute:false,shake:'full',nums:true,gfx:'auto',debug:false,model3d:false,flash:typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches?'reduced':'full',cb:false,touch:'auto',emotes:true},SHAKE_MUL={full:1,reduced:.4,off:0};
+const SET_KEY='stickbrawl.settings.v1',SET_DEF={vol:.8,music:.6,mute:false,shake:'full',nums:true,gfx:'auto',cpu:1,debug:false,model3d:false,flash:typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches?'reduced':'full',cb:false,touch:'auto',emotes:true},SHAKE_MUL={full:1,reduced:.4,off:0};
 let SET=(()=>{try{const s=JSON.parse(localStorage.getItem(SET_KEY)||'null');return{...SET_DEF,...(s&&typeof s=='object'?s:{})}}catch(e){return{...SET_DEF}}})();
-if(!(SET.shake in SHAKE_MUL))SET.shake='full';if(SET.flash!='reduced')SET.flash='full';if(SET.gfx!='high'&&SET.gfx!='low')SET.gfx='auto';if(SET.touch!='on'&&SET.touch!='off')SET.touch='auto';SET.vol=Math.max(0,Math.min(1,+SET.vol||0));SET.music=Math.max(0,Math.min(1,SET.music==null?.6:+SET.music||0));
+if(!(SET.shake in SHAKE_MUL))SET.shake='full';if(SET.flash!='reduced')SET.flash='full';if(SET.gfx!='high'&&SET.gfx!='low')SET.gfx='auto';SET.cpu=okDf(SET.cpu);if(SET.touch!='on'&&SET.touch!='off')SET.touch='auto';SET.vol=Math.max(0,Math.min(1,+SET.vol||0));SET.music=Math.max(0,Math.min(1,SET.music==null?.6:+SET.music||0));
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}}
 function applyAudio(){if(AC&&AC.master)try{AC.master.gain.setTargetAtTime(SET.mute?0:SET.vol,AC.currentTime,.02);
   if(AC.bgmGain)AC.bgmGain.gain.setTargetAtTime(SET.mute?0:BGM_MIX*SET.music*SET.music,AC.currentTime,.05)}catch(e){}}   // music: own gain (squared = perceptual taper), always under the master
@@ -49,7 +49,7 @@ function resetProgress(alsoCreations){
   if(sel=='custom'&&!C.custom)sel='ninja';
   renderSettings();toast('All progress has been reset.')}
 function openSettings(){if(state!='menu')return;renderSettings();show('settings')}
-function menuBest(){const b=gntBest(),t=[b.arcade&&'Arcade '+(b.arcade.score|0).toLocaleString('en-US'),b.survival&&'Survival '+b.survival.wins+' wins',b.run&&'Expedition '+(b.run.score|0).toLocaleString('en-US')].filter(Boolean).join(' · ');$('gbest').textContent=t?'Best: '+t:'';$('tutb').classList.toggle('new',!PROG.tut)}   // menu card of Arcade / Survival
+function menuBest(){const B=gntBest(),top=(m,f)=>{for(const d of[2,1,0]){const b=B[dfKey(m,d)];if(b)return f(b)+(d==1?'':' ('+DF[d].n+')')}},t=[top('arcade',b=>'Arcade '+(b.score|0).toLocaleString('en-US')),top('survival',b=>'Survival '+b.wins+' wins'),top('run',b=>'Expedition '+(b.score|0).toLocaleString('en-US'))].filter(Boolean).join(' · ');$('gbest').textContent=t?'Best: '+t:'';$('tutb').classList.toggle('new',!PROG.tut)}   // menu card of Arcade / Survival
 function closeSettings(){saveSettings();applySettings();show('menu')}
 function openGuide(){if(state!='menu')return;$('guide').scrollTop=0;show('guide')}
 $('setb').onclick=openSettings;$('gb').onclick=openGuide;$('setclose').onclick=closeSettings;$('gback').onclick=()=>show('menu');

@@ -76,7 +76,7 @@ function aiInput(p){if(SPORT)return sportAi(p);if(p.bos)return bossThink(p);
   else if(!(A.rc>0)&&p.g){
     const melee=t.an>8&&ad<(t.k?230:135)&&t.f==-fw,
           proj=projs.some(q=>q.o!==p.id&&Math.sign(q.vx)==Math.sign(p.x-q.x)&&Math.abs(q.x-p.x)<270&&Math.abs(q.y-(p.y-50))<70);
-    if((melee||proj)&&rnd()<(p.parry&&melee?.95:(p.aggr<1?AI_REACT*p.aggr:AI_REACT/(p.aggr||1)))){A.rt=p.parry&&melee?2+(rnd()*3|0):7+(rnd()*6|0);A.rc=p.parry?30:50;A.thr=proj?2:1}   // parry AI reacts in 2-4f
+    if((melee||proj)&&rnd()<(p.parry&&melee?.95:(p.aggr<1?AI_REACT*p.aggr:AI_REACT/(p.aggr||1))*(p.rct||1))){A.rt=p.parry&&melee?2+(rnd()*3|0):7+(rnd()*6|0);A.rc=p.parry?30:50;A.thr=proj?2:1}   // parry AI reacts in 2-4f
   }
   if(p.blk>0)return K;                                                                    // blocking: stand still
   if(A.ev&&A.ev.t>0){A.ev.t--;if(A.ev.dir>0)K.r=1;else if(A.ev.dir<0)K.l=1;if(A.ev.jump){K.jump=1;A.ev.jump=0}return K} // committed dodge / hop

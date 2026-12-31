@@ -16,7 +16,7 @@ const RD={hp:[.5,.75],aggr:[.5,.9],dmg:[.5,.65],el:[1.3,.2,.12],boss:[190,105,.6
 let RUN=null;
 const runMhp=()=>C[RUN.cls].hp+15*(RUN.up.hp|0),runDepth=()=>RUN.act*(RUN_STOPS+1)+RUN.step;
 function runLoad(){try{const r=JSON.parse(localStorage.getItem(RUN_KEY)||'null');if(!r||r.v!==1||!Object.prototype.hasOwnProperty.call(C,r.cls)||r.cls=='custom'||!(r.act>=0&&r.act<RUN_ACTS&&r.step>=0&&r.step<=RUN_STOPS&&r.hp>0)||!r.up||typeof r.up!='object'||!Array.isArray(r.nodes)||!Array.isArray(r.cards)||!r.nodes.every(n=>n&&NODE[n.k]&&(n.k=='boss'?BOSS[n.b]:!n.c||Object.prototype.hasOwnProperty.call(C,n.c))))return null;
-  for(const k in r.up)if(!UPG.some(u=>u[0]==k)||!(r.up[k]>0))delete r.up[k];r.cards=r.cards.filter(c=>UPG.some(u=>u[0]==c));if(r.ph=='pick'&&!r.cards.length||!['path','pick','fight'].includes(r.ph))return null;if(r.ph=='fight'&&!r.node)return null;return r}catch(e){return null}}
+  for(const k in r.up)if(!UPG.some(u=>u[0]==k)||!(r.up[k]>0))delete r.up[k];r.cards=r.cards.filter(c=>UPG.some(u=>u[0]==c));r.df=okDf(r.df);if(r.ph=='pick'&&!r.cards.length||!['path','pick','fight'].includes(r.ph))return null;if(r.ph=='fight'&&!r.node)return null;return r}catch(e){return null}}
 function runSave(){if(RUN&&RUN.co)return;try{if(RUN)localStorage.setItem(RUN_KEY,JSON.stringify(RUN));else localStorage.removeItem(RUN_KEY)}catch(e){}}
 const rPick=a=>a[Math.random()*a.length|0];
 function runPaths(){                                                          // the ways to the next stop
@@ -28,7 +28,7 @@ function runPaths(){                                                          //
 function runCards(rare){const L=UPG.filter(u=>(RUN.up[u[0]]|0)<u[4]),R=L.filter(u=>u[5]),out=[];
   while(out.length<3&&out.length<L.length){const pool=(rare&&R.length>out.filter(o=>R.includes(o)).length||Math.random()<.18)?R:L.filter(u=>!u[5]),P=(pool.filter(u=>!out.includes(u)).length?pool:L).filter(u=>!out.includes(u));out.push(rPick(P))}
   RUN.cards=out.map(u=>u[0]);if(!RUN.cards.length){runNext();return}RUN.ph='pick';runSave()}
-function runNew(cls){const bo=Object.keys(BOSS).sort(()=>Math.random()-.5);RUN={v:1,cls,act:0,step:0,hp:C[cls].hp,ult:0,up:{},score:0,wins:0,bo,nodes:[],cards:[],node:null,ph:'path',last:'',msg:'Three acts, and a boss at the end of each. Falling off costs health, one defeat ends the run.'};Object.assign(GNT,{on:1,mode:'run',cls,i:0,lives:1,over:0,hb:null});runPaths();runShow()}
+function runNew(cls){const bo=Object.keys(BOSS).sort(()=>Math.random()-.5);RUN={v:1,df:okDf(SET.cpu),cls,act:0,step:0,hp:C[cls].hp,ult:0,up:{},score:0,wins:0,bo,nodes:[],cards:[],node:null,ph:'path',last:'',msg:'Three acts, and a boss at the end of each. Falling off costs health, one defeat ends the run.'};Object.assign(GNT,{on:1,mode:'run',cls,i:0,lives:1,over:0,hb:null});runPaths();runShow()}
 function runNext(){RUN.step++;if(RUN.step>RUN_STOPS){RUN.step=0;RUN.act++}RUN.node=null;runPaths()}
 function runUp(id){                                                           // take an upgrade
   if(RUN.ph!='pick'||!RUN.cards.includes(id))return;RUN.up[id]=(RUN.up[id]|0)+1;if(id=='hp')RUN.hp+=15;const u=UPG.find(x=>x[0]==id);RUN.msg=u[1]+' '+u[2]+' is yours.';snd('pick');runNext();runShow()}
@@ -38,7 +38,7 @@ function runGo(i){const n=RUN.nodes[i];if(RUN.ph!='path'||!n)return;RUN.last=n.k
   RUN.node=n;RUN.ph='fight';runSave();runFight()}
 function runFoe(n){const d=runDepth()/(RUN_ACTS*(RUN_STOPS+1)-1),k=C[n.c],el=n.k=='elite';if(n.k=='boss')return bossEntry(n.b,RD.boss[0]+RD.boss[1]*RUN.act,RD.boss[2]+RD.boss[3]*RUN.act);
   return{own:0,cls:n.c,ctrl:'ai',boss:0,name:el?'ELITE':'CPU',hp:Math.round(k.hp*(RD.hp[0]+RD.hp[1]*d)*(el?RD.el[0]:1)),spd:el?1.1:1,dark:el?1:0,o:{aggr:RD.aggr[0]+RD.aggr[1]*d+(el?RD.el[1]:0),dmgx:RD.dmg[0]+RD.dmg[1]*d+(el?RD.el[2]:0),...(el?{sz:1.15}:{})}}}
-function runFight(){const n=RUN.node;GNT.on=1;GNT.mode='run';GNT.cls=RUN.cls;setMap(n.k=='boss'?0:n.m|0);startList([{own:0,cls:RUN.cls,ctrl:'kb'},runFoe(n)],null,{lw:-1,su:-1,sn:0});runApply(players[0])}
+function runFight(){const n=RUN.node;GNT.on=1;GNT.mode='run';GNT.cls=RUN.cls;setMap(n.k=='boss'?0:n.m|0);startList([{own:0,cls:RUN.cls,ctrl:'kb'},dfFoe(runFoe(n),RUN.df)],null,{lw:-1,su:-1,sn:0});runApply(players[0])}
 function runApply(p){const u=k=>RUN.up[k]|0;p.mhp=runMhp();p.hp=Math.min(p.mhp,RUN.hp);p.ult=Math.min(100,(RUN.ult||0)*.5+35*u('amp'));p.rev=u('rev')&&!RUN.rvd?1:0;if(GNT.hb)p.hb=GNT.hb;
   p.rx=runRx(u);
   p.c={...p.c,spd:p.c.spd*(1+.06*u('spd')),jumps:p.c.jumps+u('jmp')};keepDeep(p.c)}
@@ -60,7 +60,7 @@ function runAfter(){const p=players[0],q=players[1],n=RUN.node,w=p.alive&&!q.ali
   else if(!q.alive){RUN.msg='Double K.O.: nobody wins. Fight again!';runSave()}                 // same fight, same health as before it
   else{runEnd(0);return}
   setTimeout(()=>{if(GNT.on&&state=='over')runShow()},450)}
-function runEnd(won){const B=gntBest(),b=B.run,rec=RUN.wins>0&&(!b||RUN.score>b.score),r=RUN;if(rec){B.run={score:r.score,wins:r.wins,cls:r.cls,act:r.act+(won?1:0)};try{localStorage.setItem(GNT_KEY,JSON.stringify(B))}catch(e){}}
+function runEnd(won){const B=gntBest(),bk=dfKey('run',RUN.df),b=B[bk],rec=RUN.wins>0&&(!b||RUN.score>b.score),r=RUN;if(rec){B[bk]={score:r.score,wins:r.wins,cls:r.cls,act:r.act+(won?1:0)};try{localStorage.setItem(GNT_KEY,JSON.stringify(B))}catch(e){}}
   if(won){progWin(r.cls);ach('run')}RUN=null;runSave();GNT.over=1;
   RUNE.won=won;RUNE.t=won?'🏆 Expedition complete!':'The run ends here';RUNE.s=(won?'All three bosses fell. ':'You reached act '+(r.act+1)+', stop '+(r.step+1)+'. ')+r.wins+' win'+(r.wins==1?'':'s')+' · '+r.score.toLocaleString('en-US')+' points'+(rec?' · New best!':b?' · Best: '+b.score.toLocaleString('en-US'):'');
   setTimeout(()=>{if(GNT.on&&state=='over')runShow()},700)}
@@ -77,4 +77,4 @@ function runShow(){state='over';players=[];me=null;show('run');const R=RUN;$('rn
 $('rnc').onclick=e=>{const b=e.target.closest('[data-rn]');if(!b||!RUN||!GNT.on||state!='over')return;const v=b.dataset.rn;if(RUN.ph=='pick')runUp(v);else if(RUN.ph=='fight')runFight();else runGo(+v)};
 $('rnb').onclick=()=>{GNT.on=0;gntOpen('run')};$('rnq').onclick=()=>{GNT.on=0;gntOpen('run')};$('rnx').onclick=()=>leaveSolo();
 $('grb').onclick=()=>{RUN=runLoad();if(!RUN){gntOpen('run');return}gntOpen('run');sel=RUN.cls;Object.assign(GNT,{on:1,mode:'run',cls:RUN.cls,over:0,hb:null});GNT.sel='';RUN.msg=RUN.msg||'';runShow();$('rnq').style.display='';$('rnq').textContent='Abandon and start over'};
-const runHud=()=>'EXPEDITION  ·  ACT '+(RUN.act+1)+'  ·  '+(RUN.step>=RUN_STOPS?'BOSS':'STOP '+(RUN.step+1)+' / '+RUN_STOPS);
+const runHud=()=>'EXPEDITION  ·  ACT '+(RUN.act+1)+'  ·  '+(RUN.step>=RUN_STOPS?'BOSS':'STOP '+(RUN.step+1)+' / '+RUN_STOPS)+dfTag(RUN.df);

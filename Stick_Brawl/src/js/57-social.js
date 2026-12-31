@@ -16,7 +16,7 @@ $('emot').onclick=e=>{e.currentTarget.blur();$('emob').classList.toggle('open')}
 addEventListener('keydown',e=>{const m=/^Digit([1-8])$/.exec(e.code);if(m&&!e.repeat&&!GAME_CODES.has(e.code)&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&emoOn())emoSend(m[1]-1)});
 /* ---------- best of 3 / 5 ---------- */
 const winNeed=()=>PH.ft==3?3:2,boText=()=>'Best of '+(BO*2-1);
-function boPaint(){const b=$('bo'),v=state=='sel'&&!solo&&!story.on&&!GNT.sel&&!sportMode&&!chaseMode&&!coopMode&&(localMode||isOnline());b.style.display=v?'':'none';b.textContent=boText();b.disabled=!host}
+function boPaint(){const b=$('bo'),v=state=='sel'&&!solo&&!story.on&&!GNT.sel&&!sportMode&&!chaseMode&&!coopMode&&(localMode||isOnline());b.style.display=v?'':'none';b.textContent=boText();b.disabled=!host;dfPaint()}
 $('bo').onclick=()=>{if(!host||state!='sel')return;BO=BO==2?3:2;boPaint();if(!localMode)ros()};
 /* ---------- quick rematch: same fighters, same arena. Online everybody has to agree ---------- */
 const RV={v:{},n:0,of:0};

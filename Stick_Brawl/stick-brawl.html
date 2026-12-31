@@ -528,6 +528,7 @@ kbd,.foot kbd{border:0;border-bottom:3px solid #b5a9ee;border-radius:4px;backgro
   <button id="np" style="display:none">Players: 2</button>
   <button id="tm" style="display:none">Mode: free-for-all</button>
   <button id="bo" style="display:none" title="How many rounds decide the match">Best of 3</button>
+  <button id="dfb" style="display:none" title="How strong the CPU fighters are">CPU: Normal</button>
   <button id="ptn" style="display:none" title="Tag Mode: your bench partner (or right-click a fighter card)">Partner: —</button>
   <button id="sc" style="display:none">▶ Continue</button>
   <button id="rb">Ready!</button>
@@ -1058,7 +1059,7 @@ const enemies=p=>players.filter(t=>t!==p&&t.alive&&(!TM()||t.team!==p.team));
    A broker may lose or repeat a packet, and netRecv() needs every input exactly once and in order: so packets are numbered, acknowledged and sent again.
    Rooms are public to anyone who knows the code, and brokers can read what they carry: nothing private is ever sent (inputs, fighters, emotes).
    roomHost() and roomDial() return the object kept in `peer`; both kinds of connection look the same: open, metadata, on(), send(), close(). */
-const NET_VER='77df2f1821';                                                    // fingerprint of the code (build.js): two different builds would drift apart
+const NET_VER='633825c8d7';                                                    // fingerprint of the code (build.js): two different builds would drift apart
 // [address, ms a guest waits before trying it, ms between two packets]. Measured 2026-12-26: HiveMQ and Mosquitto deliver 30 packets a second, EMQX silently drops
 // everything above about 10 a second for one connection, so it comes last and its packets are bigger and rarer.
 const RLY={urls:[['wss://broker.hivemq.com:8884/mqtt',0,33],['wss://test.mosquitto.org:8081/mqtt',2500,33],['wss://broker.emqx.io:8084/mqtt',5000,125]],mk:u=>new MqSock(u),again:700,dead:12000,lead:4500};
@@ -1265,7 +1266,7 @@ function spawn(){
     p.pi=Math.min(3,L.slice(0,i).filter(q=>q.cls===s.cls).length);p.col=pcol(p.c.col,p.pi);
     cosApply(p,s);guardInit(p,rn>1&&old[i]);p.gma=p.ctrl!='ai'&&p.ctrl!='remote'&&p.ctrl!='net'&&p.ctrl!='rep'&&auraHas(s.cls);                                            // GRANDMASTER AURA (unlocked by beating Story Mode with this hero)
     if(s.team!=null)p.team=s.team;if(s.name)p.name=s.name;                                              // STORY overrides: team, name, HP, speed, dark clone, boss traits
-    if(s.hp){p.hp=p.mhp=s.hp}if(s.spd)p.c={...p.c,spd:p.c.spd*s.spd};if(s.dark){p.pi=2;p.col=pcol(p.c.col,2)}if(s.col)p.col=s.col;if(s.j)p.c={...p.c,jumps:p.c.jumps+s.j};if(s.o)Object.assign(p,COOP.on?dclone(s.o):s.o);
+    if(s.hp){p.hp=p.mhp=s.hp}if(s.spd)p.c={...p.c,spd:p.c.spd*s.spd};if(s.dark){p.pi=2;p.col=pcol(p.c.col,2)}if(s.col)p.col=s.col;if(s.j)p.c={...p.c,jumps:p.c.jumps+s.j};if(s.o)Object.assign(p,COOP.on?dclone(s.o):s.o);if(s.ctrl=='ai')dfPut(p,s.df);
     if(s.cx)p.c={...p.c,sp:{...p.c.sp,...s.cx}};                                                       // story-only special-move tuning (Master Duelist)
     if(story.on&&i==0){p.hp=p.mhp;p.ult=story.ult||0}                                                  // story: the hero starts EVERY chapter at full HP (ult meter carries over)
     return p}); // duplicate class => alternate palette
@@ -1287,7 +1288,7 @@ function startMatch(){ // host: everyone connected and ready
   const sd=newSeed(),ph=phFor(list),lm=lobbyMap();send({t:'go',list,map:lm,tm:teamMode,tg:tagMode,ch:chaseMode,sm:sportMode,mc:MAPS[lm].custom?MAPS[lm].code:0,sd,ph});startList(list,sd,ph)}   // ph = rivalry carry-over (crown / streak)
 function startLocal(){ // local party: P1 kb1, P2 kb2, P3/P4 gamepads (AI if no pad). Tag with 2 players: slots 0+1 = P1, 2+3 = P2
   aiOn=1;if(GNT.sel){gntStart(localPick[0]);return}if(sportMode&&sportCpu){startList([{own:0,...rollPick(localPick[0]),ctrl:'kb'}].concat(sportCpu==1?[{own:0,cls:rndClass(),ctrl:'ai'}]:[]));return}const pad=i=>typeof navigator!='undefined'&&navigator.getGamepads&&navigator.getGamepads()[i];
-  startList(localPick.map((c,i)=>{const o=localOwner(i);return{own:0,...rollPick(c),ctrl:o<2?['kb1','kb2'][o]:(pad(o-2)?'pad'+(o-2):'ai')}}))}
+  startList(localPick.map((c,i)=>{const o=localOwner(i),ai=o>1&&!pad(o-2);return{own:0,...rollPick(c),ctrl:o<2?['kb1','kb2'][o]:ai?'ai':'pad'+(o-2),...(ai&&!sportMode?dfOf(SET.cpu):{})}}))}
 // Round result (decided by the host): w = winning unit (player id, or team in 2v2), -1 = nobody
 function applyRend(w){if(state=='ko'||state=='over')return;state='ko';kc=110;koTxt=w<0?'DOUBLE K.O.':'K.O.!';if(w>=0)wins[w]++;phRound(w);snd(me&&w==unit(me)?'win':'ko')}
 function endKo(){if(COOP.on){coAfter();return}if(GNT.on){gntAfter();return}if(story.on){storyAfter();return}
@@ -1322,7 +1323,7 @@ $('rtw').onclick=()=>{const list=lobby.list&&noRd(lobby.list);if(!(host||localMo
   if(localMode||solo){startList(list,null,ph);return}
   NET.on=0;const sd=newSeed(),lm=lobbyMap();send({t:'go',list,map:lm,tm:teamMode,tg:tagMode,ch:chaseMode,sm:sportMode,mc:MAPS[lm].custom?MAPS[lm].code:0,sd,ph});startList(list,sd,ph)};
 // local lobby changes restart the lock-in sequence (the number / order of picks depends on them)
-const localRestart=()=>{if(!localMode||state!='sel')return;localPick=[];rbText();updPI()};
+const localRestart=()=>{if(!localMode||state!='sel')return;localPick=[];rbText();updPI();dfPaint()};
 $('np').onclick=()=>{if(state!='sel'||!localMode)return;localN=tagMode||sport24()?(localN==2?4:2):localN>=4?2:localN+1;$('np').textContent='Players: '+localN;localRestart()};   // Tag: 2 or 4
 $('tm').onclick=()=>{if(state!='sel'||!host||solo||story.on)return;if(!localMode){mdOpen();return}                                   // free-for-all -> 2v2 -> 🔁 Tag 2v2 -> 🏃 Chaser Tag -> 🏁 🏐 ⚽ -> free-for-all
   if(sportMode){sportMode={race:'volley',volley:'soccer',soccer:''}[sportMode];teamMode=sport24()}else if(chaseMode){chaseMode=false;sportMode='race'}else if(tagMode){tagMode=false;teamMode=false;chaseMode=true}else if(teamMode)tagMode=true;else teamMode=true;partnerPick=0;
@@ -4504,6 +4505,19 @@ function aiAdapt(p,K,A,t,ad,dy){                                              //
     if(sup(p.x+fw*10,p.y,0)){if(fw>0)K.r=1;else K.l=1}return K}
   if(H.dg>=2&&(t.dg>0||t.inv>0)&&ad<220){A.pause=Math.max(A.pause|0,4);aiRead(p,'dg');return K}
   return null}
+/* ===================== CPU DIFFICULTY (Easy / Normal / Hard) =====================
+   Chosen on the fighter select screen (SET.cpu, remembered) for Arcade, Survival, Expedition and the CPU fighters of a Local Party.
+   It travels as `df` in a fighter's line-up entry, so rematches keep it, and replays store it as `d` (none = Normal: older replays play exactly as before).
+   ag = how fast it thinks and attacks, dm = its damage, rc = how often it defends (multiplies the chance, which falls as ag rises), hp = health of Arcade / Survival / Expedition rivals.
+   Online co-op, Story, Sports and Training keep their own strength. */
+const DF=[{n:'Easy',ag:.4,dm:.6,rc:.8,hp:.85},{n:'Normal'},{n:'Hard',ag:1.8,dm:1.25,rc:2.4,hp:1.15}];
+const okDf=d=>d===0||d===2?d:1,dfOf=d=>okDf(d)==1?{}:{df:d};                       // dfOf(): spread into a line-up entry
+function dfPut(p,d){const D=DF[okDf(d)];if(!D.ag)return;p.aggr=(p.aggr||1)*D.ag;p.dmgx=(p.dmgx||1)*D.dm;p.rct=D.rc}   // spawn()
+const dfFoe=(F,d)=>okDf(d)==1?F:{...F,hp:Math.max(1,Math.round(F.hp*DF[d].hp)),df:d};
+const dfTag=d=>okDf(d)==1?'':'  ·  '+DF[d].n.toUpperCase(),dfKey=(m,d)=>okDf(d)==1?m:m+'_'+DF[d].n.toLowerCase();    // best scores are kept per difficulty
+const dfOn=()=>state=='sel'&&!solo&&!story.on&&(!!GNT.sel||localMode&&!sportMode&&!sportCpu&&localN>2);                 // with 2 local players there is no CPU
+function dfPaint(){const b=$('dfb');b.style.display=dfOn()?'':'none';b.textContent='CPU: '+DF[okDf(SET.cpu)].n}
+$('dfb').onclick=()=>{if(!dfOn())return;SET.cpu=(okDf(SET.cpu)+1)%3;saveSettings();dfPaint();if(GNT.sel)gntSelText()};
 /* ---------- solo training: local dummy (stationary, or fights back) ---------- */
 /* ---------- AI fighters (solo dummy, local-party fillers): they are normal players that produce an INPUT every step ---------- */
 function resp(p){const a=roster.on?ROSTER_POS[p.id]:MAPS[mapId].sp[p.id];p.x=a[0];p.y=a[1];p.vx=p.vy=0;p.hp=p.mhp;p.stun=0;p.dash=0;p.atk=null;p.sh=0;p.par=0;p.lv=60;p.ai=null;p.cd1=p.cd2=0;p.us=null;p.held=null;p.sv=null;p.sw=null;p.cbN=0;p.ice=0;p.rk=null;p.wp=null;p.lau=0;p.sk=0;p.gb=p.carry=p.swinging=p.brc=0;if(p.gm!=null){p.gm=GUARD.max;p.gd=p.gdc=p.brk=p.gbk=0}resetLimbs(p)}
@@ -4582,7 +4596,7 @@ function aiInput(p){if(SPORT)return sportAi(p);if(p.bos)return bossThink(p);
   else if(!(A.rc>0)&&p.g){
     const melee=t.an>8&&ad<(t.k?230:135)&&t.f==-fw,
           proj=projs.some(q=>q.o!==p.id&&Math.sign(q.vx)==Math.sign(p.x-q.x)&&Math.abs(q.x-p.x)<270&&Math.abs(q.y-(p.y-50))<70);
-    if((melee||proj)&&rnd()<(p.parry&&melee?.95:(p.aggr<1?AI_REACT*p.aggr:AI_REACT/(p.aggr||1)))){A.rt=p.parry&&melee?2+(rnd()*3|0):7+(rnd()*6|0);A.rc=p.parry?30:50;A.thr=proj?2:1}   // parry AI reacts in 2-4f
+    if((melee||proj)&&rnd()<(p.parry&&melee?.95:(p.aggr<1?AI_REACT*p.aggr:AI_REACT/(p.aggr||1))*(p.rct||1))){A.rt=p.parry&&melee?2+(rnd()*3|0):7+(rnd()*6|0);A.rc=p.parry?30:50;A.thr=proj?2:1}   // parry AI reacts in 2-4f
   }
   if(p.blk>0)return K;                                                                    // blocking: stand still
   if(A.ev&&A.ev.t>0){A.ev.t--;if(A.ev.dir>0)K.r=1;else if(A.ev.dir<0)K.l=1;if(A.ev.jump){K.jump=1;A.ev.jump=0}return K} // committed dodge / hop
@@ -5684,17 +5698,17 @@ const GNT_NM={arcade:'🏯 Arcade',survival:'♾ Survival',run:'🗺️ Expediti
 function gntBest(){try{const o=JSON.parse(localStorage.getItem(GNT_KEY)||'null');return o&&typeof o=='object'?o:{}}catch(e){return{}}}
 function gntOpen(m){sportMode='';sportCpu=0;tagMode=chaseMode=teamMode=false;if(peer){peer.destroy();peer=null}conn=null;conns=[];host=true;cid=0;solo=0;localMode=1;story.on=0;$('code').textContent='';$('st').textContent='';
   GNT.on=0;GNT.sel=m;toSelect()}
-function gntSelText(){const b=gntBest()[GNT.sel];                             // select screen: texts of this mode
+function gntSelText(){const b=gntBest()[dfKey(GNT.sel,SET.cpu)];                             // select screen: texts of this mode
   $('rb').textContent='Start '+GNT_NM[GNT.sel].replace(/^\S+ /,'');$('mh').textContent='Every fight is in a different arena.';$('maps').classList.add('lock');
   $('ss').textContent=(GNT.sel=='run'?'Three acts, three bosses. Choose your way and collect upgrades; one defeat ends the run.':GNT.sel=='arcade'?'Beat '+GNT_N+' rivals in a row. The last one is a boss. You have 3 tries.':'Fight until you fall. You heal only '+GNT_HEAL*100+'% between fights.')+(b?'  Best: '+gntBestText(GNT.sel,b)+'.':'')}
 const gntBestText=(m,b)=>(m=='survival'?b.wins+' win'+(b.wins==1?'':'s')+', ':'')+(b.score|0).toLocaleString('en-US')+' points'+(C[b.cls]?' with '+C[b.cls].n:'');
 function gntFoes(cls){const L=Object.keys(C).filter(k=>k!='custom'&&k!==cls);for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L}
-function gntStart(c){const cls=rollPick(c).cls;if(GNT.sel=='run'){aiOn=1;runNew(cls=='custom'?rndClass():cls);return}Object.assign(GNT,{on:1,mode:GNT.sel,cls,i:0,wins:0,score:0,lives:3,hp:null,ult:0,hb:null,bk:Object.keys(BOSS).sort(()=>Math.random()-.5),foes:gntFoes(cls),maps:gntFoes('').map((_,i)=>i%6).sort(()=>Math.random()-.5)});aiOn=1;gntFight()}
+function gntStart(c){const cls=rollPick(c).cls;if(GNT.sel=='run'){aiOn=1;runNew(cls=='custom'?rndClass():cls);return}Object.assign(GNT,{on:1,mode:GNT.sel,df:SET.cpu,cls,i:0,wins:0,score:0,lives:3,hp:null,ult:0,hb:null,bk:Object.keys(BOSS).sort(()=>Math.random()-.5),foes:gntFoes(cls),maps:gntFoes('').map((_,i)=>i%6).sort(()=>Math.random()-.5)});aiOn=1;gntFight()}
 function gntFoe(i){                                                           // difficulty curve -> the rival's line-up entry
   while(GNT.foes.length<=i)GNT.foes.push(...gntFoes(GNT.cls));const cls=GNT.foes[i],k=C[cls],boss=GNT.mode=='arcade'?i==GNT_N-1:i%5==4,n=GNT.mode=='arcade'?i/(GNT_N-1):Math.min(1.4,i/12);
   if(boss){const K=GNT.bk||Object.keys(BOSS);return GNT.mode=='arcade'?bossEntry(K[0],300,1):bossEntry(K[(i/5|0)%K.length],Math.min(420,190+i*7),Math.min(1.3,.8+i*.02))}
   return{own:0,cls,ctrl:'ai',boss,name:'CPU '+(i+1),hp:Math.round(k.hp*(.75+.4*n)*(boss?1.35:1)),spd:boss?1.1:1,dark:boss,o:{aggr:.7+.75*n+(boss?.2:0),dmgx:.8+.4*n+(boss?.1:0)}}}
-function gntFight(){const F=gntFoe(GNT.i);setMap(F.boss?0:GNT.maps[GNT.i%GNT.maps.length]);GNT.f0=0;
+function gntFight(){const F=dfFoe(gntFoe(GNT.i),GNT.df);setMap(F.boss?0:GNT.maps[GNT.i%GNT.maps.length]);GNT.f0=0;
   startList([{own:0,cls:GNT.cls,ctrl:'kb'},F],null,{lw:-1,su:-1,sn:0});const p=players[0];if(GNT.mode=='survival'&&GNT.hp!=null)p.hp=Math.min(p.mhp,GNT.hp);p.ult=GNT.ult||0;if(GNT.hb)p.hb=GNT.hb}
 function gntAfter(){                                                          // endKo(): the round is decided
   if(GNT.mode=='run'){runAfter();return}const p=players[0],q=players[1],w=p.alive&&!q.alive?1:q.alive&&!p.alive?-1:0,sec=fr/60;let head,sub,btn='Next fight',over=0;
@@ -5705,17 +5719,17 @@ function gntAfter(){                                                          //
   else if(!w){head='Double K.O.';sub='Nobody wins. Fight again!';btn='Fight again';if(GNT.mode=='survival')GNT.hp=Math.round(p.mhp*GNT_HEAL)}
   else if(GNT.mode=='arcade'&&--GNT.lives>0){head='Defeated';sub=GNT.lives+(GNT.lives==1?' try':' tries')+' left';btn='Try again';GNT.ult=p.ult}
   else{head=GNT.mode=='arcade'?'Game over':'Run over';over=1}
-  if(over){const B=gntBest(),b=B[GNT.mode],rec=!b||(GNT.mode=='survival'?GNT.wins>b.wins||GNT.wins==b.wins&&GNT.score>b.score:GNT.score>b.score);
-    if(rec&&GNT.wins){B[GNT.mode]={score:GNT.score,wins:GNT.wins,cls:GNT.cls};try{localStorage.setItem(GNT_KEY,JSON.stringify(B))}catch(e){}}
+  if(over){const B=gntBest(),bk=dfKey(GNT.mode,GNT.df),b=B[bk],rec=!b||(GNT.mode=='survival'?GNT.wins>b.wins||GNT.wins==b.wins&&GNT.score>b.score:GNT.score>b.score);
+    if(rec&&GNT.wins){B[bk]={score:GNT.score,wins:GNT.wins,cls:GNT.cls};try{localStorage.setItem(GNT_KEY,JSON.stringify(B))}catch(e){}}
     sub=GNT.wins+' win'+(GNT.wins==1?'':'s')+' · '+GNT.score.toLocaleString('en-US')+' points'+(rec&&GNT.wins?' · New best!':b?' · Best: '+gntBestText(GNT.mode,b):'');btn='Play again'}
   GNT.over=over;state='over';bgmJingle(w>0?'win':'lose');$('gth').textContent=head;$('gts').textContent=sub;$('gtb').textContent=btn;$('gtq').style.display=over?'':'none';
-  $('gtl').textContent=GNT_NM[GNT.mode]+(over?'':' · Score '+GNT.score.toLocaleString('en-US')+(GNT.mode=='arcade'?' · Tries '+'❤'.repeat(GNT.lives):''));
-  const F=over?null:gntFoe(GNT.i),k=F&&C[F.cls];$('gtf').innerHTML=F?'<div class="badge"><i style="'+artBg(k,F.boss?F.col:k.col,F.dark?2:0)+'"></i><div><b>'+(F.boss?'BOSS: '+F.name:'Next: '+esc(k.n))+'</b><small>'+(F.boss?'Leave the red zones, strike when it rests':esc(k.role))+' · '+F.hp+' HP</small></div></div>':'';
+  $('gtl').textContent=GNT_NM[GNT.mode]+(okDf(GNT.df)==1?'':' · '+DF[GNT.df].n)+(over?'':' · Score '+GNT.score.toLocaleString('en-US')+(GNT.mode=='arcade'?' · Tries '+'❤'.repeat(GNT.lives):''));
+  const F=over?null:dfFoe(gntFoe(GNT.i),GNT.df),k=F&&C[F.cls];$('gtf').innerHTML=F?'<div class="badge"><i style="'+artBg(k,F.boss?F.col:k.col,F.dark?2:0)+'"></i><div><b>'+(F.boss?'BOSS: '+F.name:'Next: '+esc(k.n))+'</b><small>'+(F.boss?'Leave the red zones, strike when it rests':esc(k.role))+' · '+F.hp+' HP</small></div></div>':'';
   setTimeout(()=>{if(GNT.on&&state=='over'){show('gnt');$('gtb').focus({preventScroll:true})}},450)}
 $('gtb').onclick=()=>{if(!GNT.on||state!='over')return;if(GNT.over){const c=GNT.cls;GNT.sel=GNT.mode;gntStart(c)}else gntFight()};
 $('gtq').onclick=()=>{if(GNT.on){GNT.on=0;GNT.sel=GNT.mode;toSelect()}};$('gtm').onclick=()=>leaveSolo();
 $('gab').onclick=()=>gntOpen('arcade');$('gsb').onclick=()=>gntOpen('survival');
-const gntHud=()=>GNT.mode=='run'?(RUN?runHud():'EXPEDITION'):GNT.mode=='arcade'?'ARCADE  ·  FIGHT '+(GNT.i+1)+' / '+GNT_N+'  ·  '+'❤'.repeat(GNT.lives):'SURVIVAL  ·  FIGHT '+(GNT.i+1);
+const gntHud=()=>GNT.mode=='run'?(RUN?runHud():'EXPEDITION'):GNT.mode=='arcade'?'ARCADE  ·  FIGHT '+(GNT.i+1)+' / '+GNT_N+'  ·  '+'❤'.repeat(GNT.lives)+dfTag(GNT.df):'SURVIVAL  ·  FIGHT '+(GNT.i+1)+dfTag(GNT.df);
 /* ===================== STORY CUTSCENES: 3.6-4.2 s animated intro before every chapter =====================
    Flow: intro card -(Space/click)-> storyStart() spawns the fighters -> state 'cut' -> cutEnd() -> 'count' (countdown) -> 'play'.
    During 'cut' nothing is simulated: cutTick() (60 Hz, from step()) poses the REAL fighters (so every class keeps its own look and animation:
@@ -6246,7 +6260,7 @@ const RD={hp:[.5,.75],aggr:[.5,.9],dmg:[.5,.65],el:[1.3,.2,.12],boss:[190,105,.6
 let RUN=null;
 const runMhp=()=>C[RUN.cls].hp+15*(RUN.up.hp|0),runDepth=()=>RUN.act*(RUN_STOPS+1)+RUN.step;
 function runLoad(){try{const r=JSON.parse(localStorage.getItem(RUN_KEY)||'null');if(!r||r.v!==1||!Object.prototype.hasOwnProperty.call(C,r.cls)||r.cls=='custom'||!(r.act>=0&&r.act<RUN_ACTS&&r.step>=0&&r.step<=RUN_STOPS&&r.hp>0)||!r.up||typeof r.up!='object'||!Array.isArray(r.nodes)||!Array.isArray(r.cards)||!r.nodes.every(n=>n&&NODE[n.k]&&(n.k=='boss'?BOSS[n.b]:!n.c||Object.prototype.hasOwnProperty.call(C,n.c))))return null;
-  for(const k in r.up)if(!UPG.some(u=>u[0]==k)||!(r.up[k]>0))delete r.up[k];r.cards=r.cards.filter(c=>UPG.some(u=>u[0]==c));if(r.ph=='pick'&&!r.cards.length||!['path','pick','fight'].includes(r.ph))return null;if(r.ph=='fight'&&!r.node)return null;return r}catch(e){return null}}
+  for(const k in r.up)if(!UPG.some(u=>u[0]==k)||!(r.up[k]>0))delete r.up[k];r.cards=r.cards.filter(c=>UPG.some(u=>u[0]==c));r.df=okDf(r.df);if(r.ph=='pick'&&!r.cards.length||!['path','pick','fight'].includes(r.ph))return null;if(r.ph=='fight'&&!r.node)return null;return r}catch(e){return null}}
 function runSave(){if(RUN&&RUN.co)return;try{if(RUN)localStorage.setItem(RUN_KEY,JSON.stringify(RUN));else localStorage.removeItem(RUN_KEY)}catch(e){}}
 const rPick=a=>a[Math.random()*a.length|0];
 function runPaths(){                                                          // the ways to the next stop
@@ -6258,7 +6272,7 @@ function runPaths(){                                                          //
 function runCards(rare){const L=UPG.filter(u=>(RUN.up[u[0]]|0)<u[4]),R=L.filter(u=>u[5]),out=[];
   while(out.length<3&&out.length<L.length){const pool=(rare&&R.length>out.filter(o=>R.includes(o)).length||Math.random()<.18)?R:L.filter(u=>!u[5]),P=(pool.filter(u=>!out.includes(u)).length?pool:L).filter(u=>!out.includes(u));out.push(rPick(P))}
   RUN.cards=out.map(u=>u[0]);if(!RUN.cards.length){runNext();return}RUN.ph='pick';runSave()}
-function runNew(cls){const bo=Object.keys(BOSS).sort(()=>Math.random()-.5);RUN={v:1,cls,act:0,step:0,hp:C[cls].hp,ult:0,up:{},score:0,wins:0,bo,nodes:[],cards:[],node:null,ph:'path',last:'',msg:'Three acts, and a boss at the end of each. Falling off costs health, one defeat ends the run.'};Object.assign(GNT,{on:1,mode:'run',cls,i:0,lives:1,over:0,hb:null});runPaths();runShow()}
+function runNew(cls){const bo=Object.keys(BOSS).sort(()=>Math.random()-.5);RUN={v:1,df:okDf(SET.cpu),cls,act:0,step:0,hp:C[cls].hp,ult:0,up:{},score:0,wins:0,bo,nodes:[],cards:[],node:null,ph:'path',last:'',msg:'Three acts, and a boss at the end of each. Falling off costs health, one defeat ends the run.'};Object.assign(GNT,{on:1,mode:'run',cls,i:0,lives:1,over:0,hb:null});runPaths();runShow()}
 function runNext(){RUN.step++;if(RUN.step>RUN_STOPS){RUN.step=0;RUN.act++}RUN.node=null;runPaths()}
 function runUp(id){                                                           // take an upgrade
   if(RUN.ph!='pick'||!RUN.cards.includes(id))return;RUN.up[id]=(RUN.up[id]|0)+1;if(id=='hp')RUN.hp+=15;const u=UPG.find(x=>x[0]==id);RUN.msg=u[1]+' '+u[2]+' is yours.';snd('pick');runNext();runShow()}
@@ -6268,7 +6282,7 @@ function runGo(i){const n=RUN.nodes[i];if(RUN.ph!='path'||!n)return;RUN.last=n.k
   RUN.node=n;RUN.ph='fight';runSave();runFight()}
 function runFoe(n){const d=runDepth()/(RUN_ACTS*(RUN_STOPS+1)-1),k=C[n.c],el=n.k=='elite';if(n.k=='boss')return bossEntry(n.b,RD.boss[0]+RD.boss[1]*RUN.act,RD.boss[2]+RD.boss[3]*RUN.act);
   return{own:0,cls:n.c,ctrl:'ai',boss:0,name:el?'ELITE':'CPU',hp:Math.round(k.hp*(RD.hp[0]+RD.hp[1]*d)*(el?RD.el[0]:1)),spd:el?1.1:1,dark:el?1:0,o:{aggr:RD.aggr[0]+RD.aggr[1]*d+(el?RD.el[1]:0),dmgx:RD.dmg[0]+RD.dmg[1]*d+(el?RD.el[2]:0),...(el?{sz:1.15}:{})}}}
-function runFight(){const n=RUN.node;GNT.on=1;GNT.mode='run';GNT.cls=RUN.cls;setMap(n.k=='boss'?0:n.m|0);startList([{own:0,cls:RUN.cls,ctrl:'kb'},runFoe(n)],null,{lw:-1,su:-1,sn:0});runApply(players[0])}
+function runFight(){const n=RUN.node;GNT.on=1;GNT.mode='run';GNT.cls=RUN.cls;setMap(n.k=='boss'?0:n.m|0);startList([{own:0,cls:RUN.cls,ctrl:'kb'},dfFoe(runFoe(n),RUN.df)],null,{lw:-1,su:-1,sn:0});runApply(players[0])}
 function runApply(p){const u=k=>RUN.up[k]|0;p.mhp=runMhp();p.hp=Math.min(p.mhp,RUN.hp);p.ult=Math.min(100,(RUN.ult||0)*.5+35*u('amp'));p.rev=u('rev')&&!RUN.rvd?1:0;if(GNT.hb)p.hb=GNT.hb;
   p.rx=runRx(u);
   p.c={...p.c,spd:p.c.spd*(1+.06*u('spd')),jumps:p.c.jumps+u('jmp')};keepDeep(p.c)}
@@ -6290,7 +6304,7 @@ function runAfter(){const p=players[0],q=players[1],n=RUN.node,w=p.alive&&!q.ali
   else if(!q.alive){RUN.msg='Double K.O.: nobody wins. Fight again!';runSave()}                 // same fight, same health as before it
   else{runEnd(0);return}
   setTimeout(()=>{if(GNT.on&&state=='over')runShow()},450)}
-function runEnd(won){const B=gntBest(),b=B.run,rec=RUN.wins>0&&(!b||RUN.score>b.score),r=RUN;if(rec){B.run={score:r.score,wins:r.wins,cls:r.cls,act:r.act+(won?1:0)};try{localStorage.setItem(GNT_KEY,JSON.stringify(B))}catch(e){}}
+function runEnd(won){const B=gntBest(),bk=dfKey('run',RUN.df),b=B[bk],rec=RUN.wins>0&&(!b||RUN.score>b.score),r=RUN;if(rec){B[bk]={score:r.score,wins:r.wins,cls:r.cls,act:r.act+(won?1:0)};try{localStorage.setItem(GNT_KEY,JSON.stringify(B))}catch(e){}}
   if(won){progWin(r.cls);ach('run')}RUN=null;runSave();GNT.over=1;
   RUNE.won=won;RUNE.t=won?'🏆 Expedition complete!':'The run ends here';RUNE.s=(won?'All three bosses fell. ':'You reached act '+(r.act+1)+', stop '+(r.step+1)+'. ')+r.wins+' win'+(r.wins==1?'':'s')+' · '+r.score.toLocaleString('en-US')+' points'+(rec?' · New best!':b?' · Best: '+b.score.toLocaleString('en-US'):'');
   setTimeout(()=>{if(GNT.on&&state=='over')runShow()},700)}
@@ -6307,7 +6321,7 @@ function runShow(){state='over';players=[];me=null;show('run');const R=RUN;$('rn
 $('rnc').onclick=e=>{const b=e.target.closest('[data-rn]');if(!b||!RUN||!GNT.on||state!='over')return;const v=b.dataset.rn;if(RUN.ph=='pick')runUp(v);else if(RUN.ph=='fight')runFight();else runGo(+v)};
 $('rnb').onclick=()=>{GNT.on=0;gntOpen('run')};$('rnq').onclick=()=>{GNT.on=0;gntOpen('run')};$('rnx').onclick=()=>leaveSolo();
 $('grb').onclick=()=>{RUN=runLoad();if(!RUN){gntOpen('run');return}gntOpen('run');sel=RUN.cls;Object.assign(GNT,{on:1,mode:'run',cls:RUN.cls,over:0,hb:null});GNT.sel='';RUN.msg=RUN.msg||'';runShow();$('rnq').style.display='';$('rnq').textContent='Abandon and start over'};
-const runHud=()=>'EXPEDITION  ·  ACT '+(RUN.act+1)+'  ·  '+(RUN.step>=RUN_STOPS?'BOSS':'STOP '+(RUN.step+1)+' / '+RUN_STOPS);
+const runHud=()=>'EXPEDITION  ·  ACT '+(RUN.act+1)+'  ·  '+(RUN.step>=RUN_STOPS?'BOSS':'STOP '+(RUN.step+1)+' / '+RUN_STOPS)+dfTag(RUN.df);
 /* ---------- main loop: fixed 60 Hz simulation regardless of monitor refresh ---------- */
 let last=performance.now(),acc=0;
 /* =====================================================================================
@@ -6772,9 +6786,9 @@ function grandScroll(){const st=story.st||{dmg:0,pd:0},f=story.ft||0,mm=Math.flo
    Both are menu overlays (the game state stays 'menu'). Preferences apply live and are saved by "Save & Close" (Esc does the same).
    SET.vol / SET.mute -> master GainNode every sound goes through.  SET.shake -> screen-shake multiplier in draw().
    SET.nums -> numeric damage pop-ups ('-12') on/off (text pop-ups like PARRY! stay).  SET.debug -> hitbox / animation debug view (same as the ` key). */
-const SET_KEY='stickbrawl.settings.v1',SET_DEF={vol:.8,music:.6,mute:false,shake:'full',nums:true,gfx:'auto',debug:false,model3d:false,flash:typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches?'reduced':'full',cb:false,touch:'auto',emotes:true},SHAKE_MUL={full:1,reduced:.4,off:0};
+const SET_KEY='stickbrawl.settings.v1',SET_DEF={vol:.8,music:.6,mute:false,shake:'full',nums:true,gfx:'auto',cpu:1,debug:false,model3d:false,flash:typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches?'reduced':'full',cb:false,touch:'auto',emotes:true},SHAKE_MUL={full:1,reduced:.4,off:0};
 let SET=(()=>{try{const s=JSON.parse(localStorage.getItem(SET_KEY)||'null');return{...SET_DEF,...(s&&typeof s=='object'?s:{})}}catch(e){return{...SET_DEF}}})();
-if(!(SET.shake in SHAKE_MUL))SET.shake='full';if(SET.flash!='reduced')SET.flash='full';if(SET.gfx!='high'&&SET.gfx!='low')SET.gfx='auto';if(SET.touch!='on'&&SET.touch!='off')SET.touch='auto';SET.vol=Math.max(0,Math.min(1,+SET.vol||0));SET.music=Math.max(0,Math.min(1,SET.music==null?.6:+SET.music||0));
+if(!(SET.shake in SHAKE_MUL))SET.shake='full';if(SET.flash!='reduced')SET.flash='full';if(SET.gfx!='high'&&SET.gfx!='low')SET.gfx='auto';SET.cpu=okDf(SET.cpu);if(SET.touch!='on'&&SET.touch!='off')SET.touch='auto';SET.vol=Math.max(0,Math.min(1,+SET.vol||0));SET.music=Math.max(0,Math.min(1,SET.music==null?.6:+SET.music||0));
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}}
 function applyAudio(){if(AC&&AC.master)try{AC.master.gain.setTargetAtTime(SET.mute?0:SET.vol,AC.currentTime,.02);
   if(AC.bgmGain)AC.bgmGain.gain.setTargetAtTime(SET.mute?0:BGM_MIX*SET.music*SET.music,AC.currentTime,.05)}catch(e){}}   // music: own gain (squared = perceptual taper), always under the master
@@ -6819,7 +6833,7 @@ function resetProgress(alsoCreations){
   if(sel=='custom'&&!C.custom)sel='ninja';
   renderSettings();toast('All progress has been reset.')}
 function openSettings(){if(state!='menu')return;renderSettings();show('settings')}
-function menuBest(){const b=gntBest(),t=[b.arcade&&'Arcade '+(b.arcade.score|0).toLocaleString('en-US'),b.survival&&'Survival '+b.survival.wins+' wins',b.run&&'Expedition '+(b.run.score|0).toLocaleString('en-US')].filter(Boolean).join(' · ');$('gbest').textContent=t?'Best: '+t:'';$('tutb').classList.toggle('new',!PROG.tut)}   // menu card of Arcade / Survival
+function menuBest(){const B=gntBest(),top=(m,f)=>{for(const d of[2,1,0]){const b=B[dfKey(m,d)];if(b)return f(b)+(d==1?'':' ('+DF[d].n+')')}},t=[top('arcade',b=>'Arcade '+(b.score|0).toLocaleString('en-US')),top('survival',b=>'Survival '+b.wins+' wins'),top('run',b=>'Expedition '+(b.score|0).toLocaleString('en-US'))].filter(Boolean).join(' · ');$('gbest').textContent=t?'Best: '+t:'';$('tutb').classList.toggle('new',!PROG.tut)}   // menu card of Arcade / Survival
 function closeSettings(){saveSettings();applySettings();show('menu')}
 function openGuide(){if(state!='menu')return;$('guide').scrollTop=0;show('guide')}
 $('setb').onclick=openSettings;$('gb').onclick=openGuide;$('setclose').onclick=closeSettings;$('gback').onclick=()=>show('menu');
@@ -6976,7 +6990,7 @@ function netBegin(list){ // startList(): set up rollback (online) and recording 
   if(!REP.on&&isOnline()&&!solo&&!story.on){NET.on=1;lagF=0;slowT=0;
     list.forEach((s,i)=>{if(COOP.on&&s.ctrl=='ai')return;(s.own===cid?NET.loc:NET.rem).push(i);NET.inp[i]=[];NET.used[i]=[];NET.conf[i]=0;NET.last[i]=0})}
   if(!REP.on&&!solo&&!story.on&&!GNT.on&&!COOP.on&&(NET.on||localMode)&&!(typeof roster!='undefined'&&roster.on)){REC.on=1;REC.in={};
-    REC.R={v:1,pd:1,cz:1,jx:1,sp:1,mv:2,di:1,sd:RS,map:mapId,mc:SPORT?(SAR&&MAPS[SAR].custom?MAPS[SAR].code:0):MAPS[mapId].custom?MAPS[mapId].code:0,...(SPORT&&SAR?{ar:SAR}:{}),tm:teamMode?1:0,tg:TG.on?1:0,ch:CH.on?1:0,sm:SPORT||0,...(SPORT&&SRV>=2?{sr:SRV}:{}),list:list.map(s=>({c:s.cls,ai:s.ctrl=='ai'?1:0,...(s.lk?{l:s.lk}:{})})),me:0,ph:{lw:PH.lw,su:PH.su,sn:PH.sn,tw:PH.tw,...(PH.ft==3?{ft:3}:{})}}}}
+    REC.R={v:1,pd:1,cz:1,jx:1,sp:1,mv:2,di:1,sd:RS,map:mapId,mc:SPORT?(SAR&&MAPS[SAR].custom?MAPS[SAR].code:0):MAPS[mapId].custom?MAPS[mapId].code:0,...(SPORT&&SAR?{ar:SAR}:{}),tm:teamMode?1:0,tg:TG.on?1:0,ch:CH.on?1:0,sm:SPORT||0,...(SPORT&&SRV>=2?{sr:SRV}:{}),list:list.map(s=>({c:s.cls,ai:s.ctrl=='ai'?1:0,...(s.ctrl=='ai'&&s.df!=null?{d:s.df}:{}),...(s.lk?{l:s.lk}:{})})),me:0,ph:{lw:PH.lw,su:PH.su,sn:PH.sn,tw:PH.tw,...(PH.ft==3?{ft:3}:{})}}}}
 function netIn(id){const t=TK,a=NET.inp[id];let b=a?a[t]:undefined;
   if(b==null)b=NET.quit[id]!=null&&t>=NET.quit[id]?0:(NET.last[id]||0)&~IN_EDGE;                    // predict: keep holding what they held
   if(NET.used[id])NET.used[id][t]=b;return b}
@@ -7045,7 +7059,7 @@ function playReplay(R,ret){
   solo=0;localMode=0;story.on=0;slowT=0;
   if(R.mc){if(!(MAPS[CUST]&&MAPS[CUST].code==R.mc)&&!installMap(decodeMap(R.mc),R.mc))return false;setMap(CUST)}else setMap(okSport(R.sm)?(MAPS[R.ar|0]&&(R.ar|0)<CUST?R.ar|0:0):R.map);   // sports: the arena (none recorded = the first one)
   teamMode=!!R.tm||!!R.tg;tagMode=!!R.tg&&R.list.length==4;chaseMode=!!R.ch&&!tagMode;if(chaseMode)teamMode=false;sportMode=okSport(R.sm);REP.R=R;REP.inp=R.inp;REP.speed=REP.speed||1;REP.paused=0;REP.done=0;REP.on=1;
-  startList(R.list.map(e=>({own:0,cls:e.c,ctrl:e.ai?'ai':'rep',lk:e.l})),R.sd>>>0,R.ph&&typeof R.ph=='object'?R.ph:{lw:-1,su:-1,sn:0});
+  startList(R.list.map(e=>({own:0,cls:e.c,ctrl:e.ai?'ai':'rep',lk:e.l,...dfOf(e.d)})),R.sd>>>0,R.ph&&typeof R.ph=='object'?R.ph:{lw:-1,su:-1,sn:0});
   show('');repHud();return true}
 function stopReplay(silent){if(!REP.on)return;REP.on=0;setBal(2);const S=REP.saved||{};REP.saved=null;repHud();
   solo=S.solo||0;localMode=S.localMode||0;story.on=S.story||0;teamMode=!!S.teamMode;tagMode=!!S.tagMode;chaseMode=!!S.chaseMode;sportMode=S.sportMode||'';SPORT=S.SPORT||'';sportCpu=S.sportCpu||0;raceState=S.raceState||null;volleyBall=S.volleyBall||null;soccerBall=S.soccerBall||null;TG=S.TG||{on:0,cd:[0,0]};CH=S.CH||{on:0};lobby.list=S.list||[];
@@ -7444,7 +7458,7 @@ $('emot').onclick=e=>{e.currentTarget.blur();$('emob').classList.toggle('open')}
 addEventListener('keydown',e=>{const m=/^Digit([1-8])$/.exec(e.code);if(m&&!e.repeat&&!GAME_CODES.has(e.code)&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&emoOn())emoSend(m[1]-1)});
 /* ---------- best of 3 / 5 ---------- */
 const winNeed=()=>PH.ft==3?3:2,boText=()=>'Best of '+(BO*2-1);
-function boPaint(){const b=$('bo'),v=state=='sel'&&!solo&&!story.on&&!GNT.sel&&!sportMode&&!chaseMode&&!coopMode&&(localMode||isOnline());b.style.display=v?'':'none';b.textContent=boText();b.disabled=!host}
+function boPaint(){const b=$('bo'),v=state=='sel'&&!solo&&!story.on&&!GNT.sel&&!sportMode&&!chaseMode&&!coopMode&&(localMode||isOnline());b.style.display=v?'':'none';b.textContent=boText();b.disabled=!host;dfPaint()}
 $('bo').onclick=()=>{if(!host||state!='sel')return;BO=BO==2?3:2;boPaint();if(!localMode)ros()};
 /* ---------- quick rematch: same fighters, same arena. Online everybody has to agree ---------- */
 const RV={v:{},n:0,of:0};
