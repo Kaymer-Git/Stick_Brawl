@@ -1,5 +1,5 @@
 /* ---------- networking: star topology. The host connects to up to 3 guests and relays between them ---------- */
-const wr=(c,m)=>{try{c&&c.open&&c.send(m)}catch(e){}};
+const wr=(c,m)=>{try{if(c&&c.open)c.fast&&m.t=='dm'&&m.d.k=='p'?c.fast(m):c.send(m)}catch(e){}};
 const send=m=>{if((NET.on||REP.on)&&!NET_MSG.has(m.t))return;if(host)conns.forEach(c=>wr(c,m));else wr(conn,{...m,b:1})};      // broadcast to everyone else (guests go through the host)
 const sendTo=(k,m)=>{if((NET.on||REP.on)&&!NET_MSG.has(m.t))return;if(host)wr(conns[k],m);else wr(conn,{...m,to:k})};            // message one client by slot id
 const show=id=>{document.querySelectorAll('.ov').forEach(e=>e.classList.toggle('on',e.id==id));for(const k in kd)kd[k]=0;mb[0]=mb[2]=0;$('mdp').classList.remove('on');if(id=='menu'){NX.g=0;NX.nw=[];nxtPaint();modeReset();fitMenu();menuBest()}updTB(id)};   // one overlay at a time; held keys never carry over

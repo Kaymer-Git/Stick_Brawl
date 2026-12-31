@@ -186,7 +186,8 @@ function tick(){T++;const k=cam;for(let i=0;i<3;i++){k.v[i]+=-k.a[i]*.075;k.v[i]
   looking();const live=phase!='lose'&&phase!='win';if(live){player();if(ND)netOut()}else{endT++;P.ga*=.9;P.mo*=.9;P.sta=100;if(P.mv&&++P.t>MV[P.mv].wu+MV[P.mv].act+MV[P.mv].rec)P.mv=null;if(phase=='win'){ragStep();if(O.flash>0)O.flash--}
     if(endT==110)result()}
   if(phase=='ready')O.cd=40;if(O.st!='down'&&phase!='lose')(ND?netBrain:brain)();else if(phase=='lose'){O.vx*=.9;O.vz*=.9;O.mo*=.9;O.gd*=.8}
-  for(const q of[P,O]){const r=Math.hypot(q.x,q.z);if(r>RING){q.x*=RING/r;q.z*=RING/r}}if(O.st!='down'){const d=dist(),mn=47;if(d<mn){const nx=(O.x-P.x)/d,nz=(O.z-P.z)/d,s=(mn-d)*.5;O.x+=nx*s;O.z+=nz*s;P.x-=nx*s;P.z-=nz*s;for(const q of[P,O]){const r=Math.hypot(q.x,q.z);if(r>RING){q.x*=RING/r;q.z*=RING/r}}}}}
+  for(const q of[P,O]){const r=Math.hypot(q.x,q.z);if(r>RING){q.x*=RING/r;q.z*=RING/r}}if(O.st!='down'){const d=dist(),mn=47;if(d<mn){const nx=(O.x-P.x)/d,nz=(O.z-P.z)/d,s=(mn-d)*.5;O.x+=nx*s;O.z+=nz*s;P.x-=nx*s;P.z-=nz*s;for(const q of[P,O]){const r=Math.hypot(q.x,q.z);if(r>RING){q.x*=RING/r;q.z*=RING/r}}}}
+  if(ND&&live)netPlace()}
 let readyT=0,warm=0;
 function looking(){const s=look;look=[0,0];const ar=.032,dx=s[0]*.0024+((key.lr?1:0)-(key.ll?1:0))*ar+(key.px||0)*.045,dy=s[1]*.0024+((key.ld?1:0)-(key.lu?1:0))*ar*.7+(key.py||0)*.03;                       // mouse / arrows / right stick: +-80 deg yaw, +-35 deg pitch
   if(phase=='win'||phase=='lose'){const b=rag?toW(rag.q)(...rag.j[0]):[O.x,headY(),O.z],a=ang(Math.atan2(b[0]-P.x,b[2]-P.z)-camYaw());P.lo+=a*.06;P.pi+=(cl(Math.atan2(b[1]+EYE-(rag?14:0),Math.hypot(b[0]-P.x,b[2]-P.z)),-.3,.5)-P.pb-P.pi)*.07;return}   // follow the fall
@@ -269,15 +270,20 @@ $('pvb').onclick=open;$('pvx').onclick=$('pvq').onclick=$('pvm2').onclick=close;
    The ring is point-symmetric: my (x, z) is (-x, -z) for the other one. Messages: p place, a punch, c cancelled, s slip, r result, q left the duel. */
 const NMK={jab:'jab',hook:'hook',cross:'cross',upper:'heavy',shove:'shove'},NWU={jab:13,hook:17,cross:17,upper:24,shove:18,ult:14},NUL=['cross','hook','jab','heavy'],num0=(v,a,b)=>{v=+v;return v>=a&&v<=b?v:v>b?b:a};
 function netUi(){$('pov').classList.toggle('net',!!ND);$('pov').classList.toggle('guest',!!ND&&!ND.h.host);$('pvch').textContent=$('pvc2').textContent=ND?'Back to the room':'Change fighters';$('pvpau').querySelector('p').textContent=ND?'The duel goes on without you!':'Click Resume to lock the mouse again.'}
-function openNet(a,b,send,h){const old=ND?ND.old:[me,foe,dif];if(!on){ini();on=1;last=performance.now();acc=0;cvs=$('pvcv')}show('pov');ND={send,h,old,rx:null,age:0,n:0,wu:0,sl:0,reach:82,dm:1,seq:[]};me=a;foe=b;dif=1;netUi();phase='ready';readyT=85;duel();begin()}
+function openNet(a,b,send,h){const old=ND?ND.old:[me,foe,dif];if(!on){ini();on=1;last=performance.now();acc=0;cvs=$('pvcv')}show('pov');ND={send,h,old,lat:null,rx:null,age:0,n:0,wu:0,sl:0,reach:82,dm:1,seq:[]};me=a;foe=b;dif=1;netUi();phase='ready';readyT=85;duel();begin()}
 function netDuel(){const m={};for(const k in MV)m[k]={...MV[k],wu:Math.round(NWU[k]*(k=='ult'?1:1-BX(me,0)*.03))};MV=m;O.hp=O.mhp=O.shp=Math.round(146*(1+BX(foe,2)*.04));O.pw=1+BX(foe,1)*.028;Object.assign(ND,{rx:null,age:0,n:0,wu:0,sl:0,seq:[],dm:1})}
 function netOut(){const S=ND.send,m=P.mv&&MV[P.mv];                           // after every tick of my boxer
   if(P.n!==ND.n){ND.n=P.n;if(m){ND.wu=1;S({k:'a',m:P.mv,w:m.wu})}}else if(ND.wu){if(!m){ND.wu=0;S({k:'c'})}else if(P.t>=m.wu)ND.wu=0}
-  if(P.slip&&!ND.sl)S({k:'s',d:P.sd});ND.sl=P.slip;
-  if(T%2==0){const r=v=>Math.round(v*100)/100;S({k:'p',x:r(-P.x),z:r(-P.z),u:r(-P.vx),v:r(-P.vz),g:P.gd?1:0,s:P.stun>0?1:0,h:Math.round(P.hp*10)/10})}}
+  if(P.slip&&!ND.sl)S({k:'s',d:P.sd});ND.sl=P.slip}
+/* Where the other boxer is NOW: every message is already old when it arrives. n / e / w measure the round trip (my clock, the last clock I got from you, how long ago that was);
+   netAim() moves the reported place on by that age. Place messages may overtake the others or get lost on a relay (RelayConn.fast), so an older one is dropped. */
+const EXT=11,EXC=3;                                                           // at most this many ticks ahead: apart / chest to chest
+function netPlace(){if(T%2)return;const r=v=>Math.round(v*100)/100,n=performance.now();
+  ND.send({k:'p',x:r(-P.x),z:r(-P.z),u:r(-P.vx),v:r(-P.vz),g:P.gd?1:0,h:Math.round(P.hp*10)/10,n:Math.round(n),...(ND.rx?{e:ND.rx.n,w:Math.round(n-ND.rx.at)}:{})})}
+function netAim(r){let k=(performance.now()-r.at+ND.lat)/1000*60+2.3;k=Math.min(k,EXC+(EXT-EXC)*cl((dist()-50)/40,0,1));return[r.x+r.u*k,r.z+r.v*k]}      // + 2.3: what the smoothing in netBrain() is behind. Chest to chest a long look ahead would push the pair across the ring
 function netAct(k,w){O.mk=k;attack(k);O.wuN=w}
 function netBrain(){const r=ND.rx,to=Math.atan2(P.x-O.x,P.z-O.z),ox=O.x,oz=O.z;if(!(O.st=='wu'&&O.t>O.wuN-LOCK||O.st=='act'))O.yaw+=ang(to-O.yaw)*.25;ND.age++;
-  if(r){const k=Math.min(ND.age,8);O.x+=(r.x+r.u*k-O.x)*.3;O.z+=(r.z+r.v*k-O.z)*.3}O.vx=O.x-ox;O.vz=O.z-oz;
+  if(r){const a=netAim(r);O.x+=(a[0]-O.x)*.3;O.z+=(a[1]-O.z)*.3}O.vx=O.x-ox;O.vz=O.z-oz;
   if(O.st=='wu'){O.t++;if(O.t==O.wuN-LOCK)O.aim=O.yaw;if(O.t>=O.wuN){O.st='act';O.t=0;snd('sw')}}
   else if(O.st=='act'){O.t++;if(O.t==1)netStrike();if(O.st=='act'&&O.t>4){if(ND.seq.length&&phase=='fight')netAct(ND.seq.shift(),10);else{O.st='rec';O.t=0}}}
   else if(O.st=='rec'){if(++O.t>=FM[O.mk].rec)O.st='move'}
@@ -289,7 +295,8 @@ function netBrain(){const r=ND.rx,to=Math.atan2(P.x-O.x,P.z-O.z),ox=O.x,oz=O.z;i
 function netStrike(){const hp=P.hp,g=P.gd,b=FM[O.mk].brk,pw=O.pw;O.pw*=ND.dm;O.miss=0;strikeMe();O.pw=pw;const w=O.st=='stun'?'p':hp===P.hp?'m':g&&!b?'g':'h';if(w=='p')ND.seq=[];ND.send({k:'r',w,m:O.mk,d:Math.round((hp-P.hp)*10)/10,h:Math.round(P.hp*10)/10})}
 function net(q){if(!on||!ND||!O)return;const k=q.k;                           // a message from the other player
   if(k=='q'){toast('Your friend left the duel');const N=ND;shut();N.h.leave();return}
-  if(k=='p'){ND.rx={x:num0(q.x,-RING,RING),z:num0(q.z,-RING,RING),u:num0(q.u,-12,12),v:num0(q.v,-12,12),g:q.g?1:0};ND.age=0;if(phase=='fight'){O.hp=num0(q.h,0,O.mhp);if(O.hp<=0)over(1)}return}
+  if(k=='p'){if(ND.rx&&!(q.n>ND.rx.n))return;ND.rx={x:num0(q.x,-RING,RING),z:num0(q.z,-RING,RING),u:num0(q.u,-12,12),v:num0(q.v,-12,12),g:q.g?1:0,n:num0(q.n,0,1e12)||0,at:performance.now()};ND.age=0;
+    if(q.e>0){const d=num0(ND.rx.at-q.e-num0(q.w,0,1e6),0,1000)/2;ND.lat=ND.lat==null?d:ND.lat+(d-ND.lat)*.1}if(phase=='fight'){O.hp=num0(q.h,0,O.mhp);if(O.hp<=0)over(1)}return}
   if(phase!='fight'||O.st=='down'){if(k=='r'&&phase=='lose')O.hp=num0(q.h,0,O.mhp);return}
   if(k=='a'){const u=q.m=='ult';if(!u&&!Object.prototype.hasOwnProperty.call(NMK,q.m))return;ND.seq=u?NUL.slice():[];ND.dm=u?.7:1;ND.reach=u?110:MV0[q.m].reach;netAct(u?'jab':NMK[q.m],Math.round(num0(q.w,8,40)));if(u)snd('ult')}
   else if(k=='c'){if(O.st=='wu'){O.st='move';O.t=0;ND.seq=[]}}

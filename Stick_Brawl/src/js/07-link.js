@@ -34,15 +34,17 @@ class MqSock{
 class RelayConn extends Emit{
   constructor(sock,out,id,md){super();Object.assign(this,{sock,out,id,metadata:md,open:false,relay:1,q:[],un:[],n:0,exp:1,re:new Map(),tx:0,rx:performance.now(),due:0});sock.users=(sock.users|0)+1;this.tm=setInterval(()=>this.tick(),33)}
   gap(){const g=this.sock.gap||33;return g>33?g*Math.max(1,this.sock.users):g}                       // guests on a slow broker share its allowance
-  pkt(o){this.tx=performance.now();this.due=0;this.sock.pub(this.out,JSON.stringify({g:this.id,a:this.exp-1,...(this.re.size?{w:this.exp}:{}),...o}))}   // a = got all up to here, w = this one is missing
+  pkt(o){this.tx=performance.now();this.due=0;this.sock.pub(this.out,JSON.stringify({g:this.id,a:this.exp-1,...(this.re.size?{w:this.exp}:{}),...(this.f?{f:this.f}:{}),...o}));this.f=''}   // a = got all up to here, w = this one is missing
   late(t){return this.un.length&&t-this.un[0].t>RLY.again}                                          // a lost packet blocks everything behind it: it goes before new messages
   send(m){if(!this.open)return;const t=performance.now();this.q.push(JSON.stringify(m));if(m.t=='bye'||t-this.tx>=this.gap()&&!this.late(t))this.flush()}                      // several messages share a packet
+  fast(m){if(!this.open)return;this.f=JSON.stringify(m);if(performance.now()-this.tx>=this.gap())this.pkt({k:'d'})}      // only the newest one matters (a place in the online duel): may be lost, never waits for a lost packet
   flush(){while(this.q.length){let k=0,n=0;while(k<this.q.length&&(n+=this.q[k].length)<24000||!k)k++;const u={n:++this.n,m:this.q.splice(0,k),t:performance.now()};this.un.push(u);this.pkt({k:'d',n:u.n,m:u.m})}}
   tick(){const t=performance.now(),g=this.gap();if(!this.open)return;if(t-this.rx>RLY.dead){this.close();return}if(t-this.tx<g-4)return;
     if(this.late(t))for(const u of this.un.slice(0,g>33?1:10)){if(t-u.t<=RLY.again)break;u.t=t;this.pkt({k:'d',n:u.n,m:u.m})}
-    else if(this.q.length)this.flush();else if(this.due&&t-this.tx>Math.max(90,g)||t-this.tx>1500)this.pkt({k:'d'})}
+    else if(this.q.length)this.flush();else if(this.f||this.due&&t-this.tx>Math.max(90,g)||t-this.tx>1500)this.pkt({k:'d'})}
   get(p){if(this.dead)return;this.rx=performance.now();if(p.k=='x'){this.end();return}if(p.a>0)while(this.un.length&&this.un[0].n<=p.a)this.un.shift();
     if(p.w&&this.un.length&&this.un[0].n===p.w&&this.rx-this.un[0].t>300)this.un[0].t=-1e9;             // the other side sees a gap: send it again on the next tick
+    if(typeof p.f=='string'){let m=null;try{m=JSON.parse(p.f)}catch(e){}if(m&&m.t=='dm')this.emit('data',m);if(this.dead)return}
     if(!Number.isInteger(p.n)||!Array.isArray(p.m))return;this.due=1;if(p.n>=this.exp&&p.n<this.exp+2000)this.re.set(p.n,p.m);
     while(!this.dead&&this.re.has(this.exp)){const L=this.re.get(this.exp);this.re.delete(this.exp++);for(const s of L){let m=null;try{m=JSON.parse(s)}catch(e){}if(m&&typeof m=='object')this.emit('data',m)}}}
   end(){if(this.dead)return;this.dead=1;this.sock.users--;this.open=false;clearInterval(this.tm);this.emit('close')}

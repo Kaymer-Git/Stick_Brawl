@@ -67,7 +67,12 @@ const S={
  async training(){const W=await match(3,"mdSet('train')"),r=await same(W,5000);W[1].E("leaveMatch()");await wait(1500);const k=W[0].E("[players.length,state,modeLabel()]");W[0].E("coLeave()");await wait(700);const z=[W[0],W[2]].map(w=>w.E("[state,COOP.on,coopMode]")),a=W.map(st);end(W);return{ok:r.compared>=1&&!r.differ&&k[0]==3&&k[1]=='play'&&z.every(x=>x[0]=='sel'&&!x[1]&&x[2]=='train')&&a.every(x=>!x.err.length&&!x.d),r,k,z,a}},
  async coopDrop(){const W=await coStart('arcade',2,'');await wait(1500);blocked.add(W[1]);W[1].E("conn.close()");await wait(4000);blocked.delete(W[1]);await until(()=>W.every(w=>w.E("NET.stall")==0&&!w.E("LINK.rj")),9000,'reconnect');const r=await same(W,5000),a=W.map(st);end(W);return{ok:r.compared>=1&&!r.differ&&a.every(x=>!x.err.length&&!x.d),r,a}},
  async duel(){return duel('')},
- async duelRelay(){return duel('window.Peer=0')}
+ async duelRelay(){return duel('window.Peer=0')},
+ // two boxers who keep moving, over the relay with its lost packets: both screens must show them in about the same place, all the time (before the fast lane: 14-16 px off on average, up to 65)
+ async duelMove(){const W=await duelStart('window.Peer=0');let n=0;
+  const D=(w,s)=>w.E("(D=>{"+s+"})(POV.dbg())"),go=setInterval(()=>{n++;W.forEach((w,i)=>{if(n%6==i*3)D(w,"const r=Math.random;D.key.u=r()<.5?1:0;D.key.d=!D.key.u&&r()<.5?1:0;D.key.l=r()<.4?1:0;D.key.r=!D.key.l&&r()<.5?1:0;if(r()<.1)D.press('jab')")})},60);
+  await wait(2500);const e=[],t0=performance.now();let way=0,o=null;while(performance.now()-t0<12000){const p=W.map(w=>D(w,"D.P.hp=D.P.mhp;return[D.P.x,D.P.z,D.O.x,D.O.z]"));for(const[a,b]of[[0,1],[1,0]])e.push(Math.hypot(p[a][0]+p[b][2],p[a][1]+p[b][3]));if(o)way+=Math.hypot(p[0][0]-o[0],p[0][1]-o[1]);o=p[0];await wait(16)}
+  clearInterval(go);const err=W.map(w=>w.E("__err"));W.forEach(w=>w.frameElement.remove());e.sort((a,b)=>a-b);const avg=e.reduce((a,b)=>a+b)/e.length,p95=e[e.length*.95|0];return{ok:avg<10&&p95<25&&way>300&&err.every(x=>!x.length),avg,p95,max:e[e.length-1],way,err}}
 };
 async function lobby2(n,pre){const W=[];for(let i=0;i<n;i++)W.push(await mk());if(pre)W.forEach(w=>w.E(pre));W[0].E("$('hb').onclick()");await until(()=>W[0].E("$('code').textContent"),5000,'room');const code=W[0].E("$('code').textContent");
   for(let i=1;i<n;i++){W[i].E("$('in').value='"+code+"';$('jb').onclick()");await until(()=>W[i].E("state")=='sel',8000,'join')}return W}
@@ -83,8 +88,10 @@ async function coop(mode,n){const W=await coStart(mode,n,''),r=await same(W,4000
   await until(()=>W.every(w=>w.E("state")=='play'),9000,'second fight');const r2=await same(W,3500),line2=W.map(w=>w.E("[COOP.hud,players.length]")),err=W.map(st);
   W[0].E("coLeave()");await wait(700);const back=W.map(w=>w.E("[state,COOP.on,coopMode]"));end(W);
   return{ok:r.compared>=1&&!r.differ&&line.every(l=>J(l)==J(line[0]))&&line[0].filter(p=>!p[4]).length==n&&line[0].some(p=>p[1]==1)&&pan.slice(0,n).every(p=>p[0]&&p[0]==pan[0][0])&&/Victory|upgrade|cleared/i.test(pan[0][0]+pan[0][1])&&(mode!='run'||pan[0][2]==3)&&pan[1][3]=='none'&&line2.every(l=>J(l)==J(line2[0]))&&!r2.differ&&back.every(b=>b[0]=='sel'&&!b[1]&&b[2]==mode)&&err.every(x=>!x.err.length&&!x.d),r,r2,line:line[0],pan,line2,back,err}}
-async function duel(pre){const W=await lobby2(2,pre);W[0].E("pickClass('brawler');mdSet('duel')");await wait(300);W[1].E("pickClass('tank');$('rb').onclick()");await until(()=>W[0].E("!$('rb').disabled"),5000,'ready');W[0].E("$('rb').onclick()");
-  const ph=w=>w.E("POV.dbg().phase"),D=(w,s)=>w.E("(D=>{"+s+"})(POV.dbg())"),hp=()=>W.map(w=>D(w,"return[D.P.hp,D.O.hp]"));await until(()=>W.every(w=>w.E("POV.isOpen()")&&ph(w)=='fight'),9000,'duel');
+async function duelStart(pre){const W=await lobby2(2,pre);W.forEach(w=>w.E("for(const k of['fill','stroke','drawImage','fillRect','fillText','strokeText','clip','clearRect','strokeRect'])CanvasRenderingContext2D.prototype[k]=()=>{}"));   // the drawing code runs but paints nothing: without a graphics card it manages 10 frames a second, and boxers that jump 12 px a frame cannot be compared
+  W[0].E("pickClass('brawler');mdSet('duel')");await wait(300);W[1].E("pickClass('tank');$('rb').onclick()");await until(()=>W[0].E("!$('rb').disabled"),5000,'ready');W[0].E("$('rb').onclick()");
+  await until(()=>W.every(w=>w.E("POV.isOpen()")&&w.E("POV.dbg().phase")=='fight'),9000,'duel');return W}
+async function duel(pre){const W=await duelStart(pre),ph=w=>w.E("POV.dbg().phase"),D=(w,s)=>w.E("(D=>{"+s+"})(POV.dbg())"),hp=()=>W.map(w=>D(w,"return[D.P.hp,D.O.hp]"));
   const go=setInterval(()=>W.forEach(w=>{try{D(w,"D.key.u=Math.hypot(D.O.x-D.P.x,D.O.z-D.P.z)>62?1:0")}catch(e){}}),60);await wait(2500);const pos=W.map(w=>D(w,"return[D.P.x,D.P.z,D.O.x,D.O.z]"));
   D(W[1],"D.press('jab')");await until(()=>D(W[0],'return D.P.hp<D.P.mhp')&&Math.abs(hp()[0][0]-hp()[1][1])<.2,6000,'first hit');const h1=hp();                                                                      // the guest hits the host
   D(W[0],"D.key.gd=1;D.key.sh=1");await wait(500);D(W[1],"D.press('jab')");await wait(1100);const h2=hp();D(W[0],"D.key.gd=0;D.key.sh=0");                // blocked: little damage
