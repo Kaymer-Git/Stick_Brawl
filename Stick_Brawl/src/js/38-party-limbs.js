@@ -44,8 +44,8 @@ function phBadge(x,y,n){ctx.save();ctx.font='bold 12px system-ui';ctx.textAlign=
 // ---- match-point impact frame: golden shockwave (world space) + inverted frame / flash (screen space) ----
 function mfWorld(){if(!MF)return;const t=MF.t;if(t>1.1)return;ctx.save();ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
   for(const[d,wd,c]of[[0,14,'#fde68a'],[.08,8,'#f59e0b'],[.2,4,'#fff7cc']]){const k=Math.max(0,(t-d)/.9);if(k<=0||k>=1)continue;
-    ctx.globalAlpha=1-k;ctx.strokeStyle=c;ctx.shadowColor='#fbbf24';ctx.shadowBlur=26;ctx.lineWidth=wd*(1-k)+1;
-    ctx.beginPath();ctx.arc(MF.x,MF.y,20+430*(1-Math.pow(1-k,3)),0,7);ctx.stroke()}   // shockwave ring 20 -> 450 px
+    ctx.globalAlpha=1-k;ctx.strokeStyle=c;ctx.lineWidth=wd*(1-k)+1;
+    ctx.beginPath();ctx.arc(MF.x,MF.y,20+430*(1-Math.pow(1-k,3)),0,7);glowStroke(ctx,'#fbbf24',26);ctx.stroke()}   // shockwave ring 20 -> 450 px
   const k=Math.min(1,t/.5);if(k<1){ctx.globalAlpha=1-k;ctx.strokeStyle='#fde68a';ctx.lineWidth=3;ctx.beginPath();       // explosive gold rays
     for(let i=0;i<18;i++){const a=i*.349+.17*Math.sin(i*7.3),r0=20+160*k,r1=r0+60+50*Math.sin(i*3.1);ctx.moveTo(MF.x+Math.cos(a)*r0,MF.y+Math.sin(a)*r0);ctx.lineTo(MF.x+Math.cos(a)*r1,MF.y+Math.sin(a)*r1)}ctx.stroke()}
   ctx.restore()}
@@ -56,19 +56,21 @@ function mfScreen(){if(!MF)return;const t=MF.t;MF.t+=RT;
   else if(t<.3){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=(.3-t)/.25*.7;ctx.fillStyle='#fff4c2';ctx.fillRect(0,0,W,H);ctx.restore()}   // golden flash
   if(t>1.4)MF=null}
 // RADIAL CHROMATIC ABERRATION: the frame is split into R / G / B copies; red is scaled up and blue down about the impact's screen point,
-// so fringes grow toward the edges. Strength rises to its peak on frame 3 (t = 0.05 s) and fades out by CLX.caEnd. Three cached buffers.
+// so fringes grow toward the edges. Strength rises to its peak on frame 3 (t = 0.05 s) and fades out by CLX.caEnd. Three cached buffers;
+// the red and blue copies only show as fringes, so they are made at half size: a quarter of the pixels to copy. Off on Low graphics.
 // The battle canvas is transparent over the separate background layer, so every channel buffer is masked back to the frame's alpha.
 let caR=null,caG=null,caB=null;
-function caBuf(){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;return c}
-function caScreen(t){if(t>=CLX.caEnd||SET.shake=='off'||noFlash())return;const pk=.05,a=t<pk?t/pk:Math.pow(1-(t-pk)/(CLX.caEnd-pk),2);if(a<.02)return;
-  if(!caR||caR.width!==cv.width||caR.height!==cv.height){caR=caBuf();caG=caBuf();caB=caBuf()}
+function caBuf(k){const c=document.createElement('canvas');c.width=Math.ceil(cv.width*k);c.height=Math.ceil(cv.height*k);return c}
+function caScreen(t){if(GFX.low||t>=CLX.caEnd||SET.shake=='off'||noFlash())return;const pk=.05,a=t<pk?t/pk:Math.pow(1-(t-pk)/(CLX.caEnd-pk),2);if(a<.02)return;
+  if(!caG||caG.width!==cv.width||caG.height!==cv.height){caR=caBuf(.5);caG=caBuf(1);caB=caBuf(.5)}
   const sx=cv.width/W,ox=((MF.x-CAM.x)*CAM.z+W/2)*sx,oy=((MF.y-CAM.y)*CAM.z+H/2)*sx,s=CLX.caMax*a/(Math.max(W,H)/2);
-  for(const[b,col]of[[caR,'#f00'],[caG,'#0f0'],[caB,'#00f']]){const c=b.getContext('2d');c.globalCompositeOperation='copy';c.drawImage(cv,0,0);
-    c.globalCompositeOperation='multiply';c.fillStyle=col;c.fillRect(0,0,b.width,b.height);
-    c.globalCompositeOperation='destination-in';c.drawImage(cv,0,0)}                                   // keep the original alpha (transparent stays transparent)
-  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='copy';ctx.drawImage(caG,0,0);   // green stays in place
+  const w=cv.width,h=cv.height,g=caG.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(cv,0,0);   // caG = the untouched frame
+  const only=(c,src,col,cw,ch)=>{c.globalCompositeOperation='multiply';c.fillStyle=col;c.fillRect(0,0,cw,ch);
+    c.globalCompositeOperation='destination-in';c.drawImage(src,0,0,cw,ch)};                                    // one colour channel; keeps the original alpha (transparent stays transparent)
+  for(const[b,col]of[[caR,'#f00'],[caB,'#00f']]){const c=b.getContext('2d');c.globalCompositeOperation='copy';c.drawImage(caG,0,0,b.width,b.height);only(c,caG,col,b.width,b.height)}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;only(ctx,caG,'#0f0',w,h);                        // green stays in place
   ctx.globalCompositeOperation='lighter';
-  for(const[b,k]of[[caR,1+s],[caB,1-s]]){ctx.setTransform(k,0,0,k,ox*(1-k),oy*(1-k));ctx.drawImage(b,0,0)}
+  for(const[b,k]of[[caR,1+s],[caB,1-s]]){ctx.setTransform(k,0,0,k,ox*(1-k),oy*(1-k));ctx.drawImage(b,0,0,w,h)}
   ctx.restore()}
 // ---- post-match accolades (#res) ----
 function phAccolades(mw){const el=$('acc');if(!el)return;if(!phOn()){el.innerHTML='';return}

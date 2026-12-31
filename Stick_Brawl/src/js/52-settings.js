@@ -2,14 +2,14 @@
    Both are menu overlays (the game state stays 'menu'). Preferences apply live and are saved by "Save & Close" (Esc does the same).
    SET.vol / SET.mute -> master GainNode every sound goes through.  SET.shake -> screen-shake multiplier in draw().
    SET.nums -> numeric damage pop-ups ('-12') on/off (text pop-ups like PARRY! stay).  SET.debug -> hitbox / animation debug view (same as the ` key). */
-const SET_KEY='stickbrawl.settings.v1',SET_DEF={vol:.8,music:.6,mute:false,shake:'full',nums:true,debug:false,model3d:false,flash:typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches?'reduced':'full',cb:false,touch:'auto',emotes:true},SHAKE_MUL={full:1,reduced:.4,off:0};
+const SET_KEY='stickbrawl.settings.v1',SET_DEF={vol:.8,music:.6,mute:false,shake:'full',nums:true,gfx:'auto',debug:false,model3d:false,flash:typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches?'reduced':'full',cb:false,touch:'auto',emotes:true},SHAKE_MUL={full:1,reduced:.4,off:0};
 let SET=(()=>{try{const s=JSON.parse(localStorage.getItem(SET_KEY)||'null');return{...SET_DEF,...(s&&typeof s=='object'?s:{})}}catch(e){return{...SET_DEF}}})();
-if(!(SET.shake in SHAKE_MUL))SET.shake='full';if(SET.flash!='reduced')SET.flash='full';if(SET.touch!='on'&&SET.touch!='off')SET.touch='auto';SET.vol=Math.max(0,Math.min(1,+SET.vol||0));SET.music=Math.max(0,Math.min(1,SET.music==null?.6:+SET.music||0));
+if(!(SET.shake in SHAKE_MUL))SET.shake='full';if(SET.flash!='reduced')SET.flash='full';if(SET.gfx!='high'&&SET.gfx!='low')SET.gfx='auto';if(SET.touch!='on'&&SET.touch!='off')SET.touch='auto';SET.vol=Math.max(0,Math.min(1,+SET.vol||0));SET.music=Math.max(0,Math.min(1,SET.music==null?.6:+SET.music||0));
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}}
 function applyAudio(){if(AC&&AC.master)try{AC.master.gain.setTargetAtTime(SET.mute?0:SET.vol,AC.currentTime,.02);
   if(AC.bgmGain)AC.bgmGain.gain.setTargetAtTime(SET.mute?0:BGM_MIX*SET.music*SET.music,AC.currentTime,.05)}catch(e){}}   // music: own gain (squared = perceptual taper), always under the master
 const BGM_MIX=.55;   // music bus headroom: keeps the soundtrack under hits / UI clicks at equal slider positions
-function applySettings(){applyAudio();dbg=SET.debug?1:0}
+function applySettings(){applyAudio();gfxSet();dbg=SET.debug?1:0}
 // every save-data key the game writes (Reset All Progress); workshop creations only when the box is ticked
 const PROGRESS_KEYS=()=>[SAVE_KEY,SAVE_V1,AURA_KEY,RACE_KEY,RACE_KEY2,'stickbrawl.pov',GNT_KEY,PROG_KEY,RUN_KEY,CO_KEY],CREATION_KEYS=()=>Object.values(WSK);
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -20,6 +20,7 @@ function renderSettings(){
     '<div class="srow"><span>Master volume</span><div class="vol"><input type="range" id="svol" min="0" max="100" step="1" value="'+Math.round(SET.vol*100)+'"><b id="svolv">'+Math.round(SET.vol*100)+'%</b></div></div>'+
     '<div class="srow"><span>Music volume</span><div class="vol"><input type="range" id="smus" min="0" max="100" step="1" value="'+Math.round(SET.music*100)+'"><b id="smusv">'+Math.round(SET.music*100)+'%</b></div></div>'+
     '<div class="srow"><span>Mute</span>'+seg('mute',[[false,'Sound on'],[true,'Muted']])+'</div>'+
+    '<div class="srow"><span>Graphics'+(SET.gfx=='auto'&&GFX.low?' (now Low)':'')+'</span>'+seg('gfx',[['auto','Auto'],['high','High'],['low','Low']])+'</div>'+
     '<div class="srow"><span>Screen shake</span>'+seg('shake',[['full','Full'],['reduced','Reduced'],['off','Off']])+'</div>'+
     '<div class="srow"><span>Flashes</span>'+seg('flash',[['full','Full'],['reduced','Reduced']])+'</div>'+
     '<div class="srow"><span>Colourblind team colours</span>'+seg('cb',[[true,'ON'],[false,'OFF']])+'</div>'+

@@ -270,7 +270,7 @@ function drawPropFx(){for(let i=PFX.length-1;i>=0;i--)if((PFX[i].t+=DT)>=PFX[i].
     else{const R=PROP.blastR,k=1-(1-u)*(1-u)*(1-u);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1-u;
       const g=ctx.createRadialGradient(e.x,e.y,2,e.x,e.y,R*(.4+.6*k));g.addColorStop(0,'#fff7cc');g.addColorStop(.3,'#fde047');g.addColorStop(.65,'rgba(249,115,22,.7)');g.addColorStop(1,'rgba(239,68,68,0)');
       ctx.fillStyle=g;ctx.beginPath();ctx.arc(e.x,e.y,R*(.4+.6*k),0,7);ctx.fill();
-      ctx.shadowColor='#fb923c';ctx.shadowBlur=24;ctx.strokeStyle='#fde68a';ctx.lineWidth=8*(1-u)+1;ctx.beginPath();ctx.arc(e.x,e.y,R*k,0,7);ctx.stroke()}
+      ctx.strokeStyle='#fde68a';ctx.lineWidth=8*(1-u)+1;ctx.beginPath();ctx.arc(e.x,e.y,R*k,0,7);glowStroke(ctx,'#fb923c',24);ctx.stroke()}
     ctx.restore()}}
 function drawProps(c,al){for(const q of stageProps){c.save();c.lineCap=c.lineJoin='round';
   if(q.k=='barrel'){if(q.active)drawBarrel(c,q,lerp(q.px,q.x,al),lerp(q.py,q.y,al),lerp(q.prot,q.rot,al))}
@@ -278,8 +278,8 @@ function drawProps(c,al){for(const q of stageProps){c.save();c.lineCap=c.lineJoi
   c.restore()}}
 function drawBarrel(c,b,x,y,rot){const r=PROP.r,ig=b.ignited>0,hot=ig&&Math.floor(b.ignited/(b.ignited<50?4:9))%2==0,col=hot?'#fff1c2':ig?'#fb923c':'#f87171';
   c.translate(x,y);c.save();c.rotate(rot);
-  c.shadowColor=ig?'#fb923c':'#ef4444';c.shadowBlur=ig?26:14;c.fillStyle=hot?'#dc2626':'#7f1d1d';c.beginPath();c.arc(0,0,r-1.5,0,7);c.fill();   // body + neon rim
-  c.strokeStyle=col;c.lineWidth=3;c.stroke();c.shadowBlur=0;
+  glowSpr(c,'barrel'+(ig?hot?2:1:0),2*r+90,2*r+90,(g,k)=>{g.shadowColor=ig?'#fb923c':'#ef4444';g.shadowBlur=(ig?26:14)*k;g.fillStyle=hot?'#dc2626':'#7f1d1d';g.beginPath();g.arc(0,0,r-1.5,0,7);g.fill();   // body + neon rim
+    g.strokeStyle=col;g.lineWidth=3;g.stroke()});
   c.strokeStyle='rgba(0,0,0,.4)';c.lineWidth=2;c.beginPath();for(let i=-1;i<=1;i++){const h=Math.sqrt((r-5)*(r-5)-i*i*81);c.moveTo(i*9,-h);c.lineTo(i*9,h)}c.stroke();   // staves (show the roll)
   c.fillStyle='#fbbf24';c.beginPath();c.moveTo(0,-12);c.lineTo(11,8);c.lineTo(-11,8);c.closePath();c.fill();                              // hazard sign
   c.fillStyle='#1c0a0a';c.fillRect(-1.5,-5,3,7);c.fillRect(-1.5,4,3,2.5);
@@ -294,9 +294,9 @@ function drawPend(c,q,a){const L=q.length,r=q.radius,h=q.hazardActive,near=Math.
   c.translate(q.anchorX,q.anchorY);c.fillStyle='#334155';c.fillRect(-16,-6,32,8);c.fillStyle='#94a3b8';c.fillRect(-16,-6,32,2);
   if(h){c.save();c.globalCompositeOperation='lighter';c.strokeStyle='rgba(244,63,94,.35)';c.lineWidth=r*1.3;const d=q.angularVelocity>0?-1:1,s=Math.PI/2-a;c.beginPath();c.arc(0,0,L,s-(d>0?.32:0),s+(d<0?.32:0));c.stroke();c.restore()}   // motion trail behind the head
   c.rotate(-a);c.strokeStyle='#94a3b8';c.lineWidth=2.5;for(let y=6;y<L-r;y+=11){c.beginPath();c.ellipse(0,y,((y/11|0)%2)?2:4,6,0,0,7);c.stroke()}   // chain
-  c.translate(0,L);c.shadowColor=col;c.shadowBlur=10+16*near;
+  c.translate(0,L);const lv=Math.round(near*6);glowSpr(c,'pend'+r+col+lv,2*r+100,2*r+100,(c,k)=>{c.shadowColor=col;c.shadowBlur=(10+16*lv/6)*k;                 // glow in 7 steps
   c.fillStyle=h?'#fecdd3':'#cbd5e1';c.beginPath();for(let i=0;i<8;i++){const t=i*Math.PI/4+Math.PI/8,x=Math.cos(t),y=Math.sin(t);c.moveTo(x*(r-7)-y*5,y*(r-7)+x*5);c.lineTo(x*(r+4),y*(r+4));c.lineTo(x*(r-7)+y*5,y*(r-7)-x*5)}c.fill();   // spikes
-  c.fillStyle=h?'#4c0519':'#1e1b4b';c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.arc(0,0,r-6,0,7);c.fill();c.stroke();c.shadowBlur=0;
+  c.fillStyle=h?'#4c0519':'#1e1b4b';c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.arc(0,0,r-6,0,7);c.fill();c.stroke()});
   if(q.skin=='chandelier'){c.strokeStyle='#fde68a';c.lineWidth=3;c.beginPath();c.ellipse(0,-4,r+8,7,0,0,Math.PI);c.stroke();                       // candle ring
     for(let i=-1;i<=1;i++){const x=i*(r+4),y=i?-6:2;c.fillStyle='#fef3c7';c.fillRect(x-2,y-9,4,9);c.fillStyle='#fb923c';c.shadowColor='#fbbf24';c.shadowBlur=14;c.beginPath();c.ellipse(x,y-13,2.6,4.5+Math.sin(fr*.4+i*2),0,0,7);c.fill();c.shadowBlur=0}}
   c.rotate(a);const g=c.createRadialGradient(-8,-9,1,0,0,r-6);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(.4,'rgba(255,255,255,.1)');g.addColorStop(1,'rgba(0,0,0,.35)');c.fillStyle=g;c.beginPath();c.arc(0,0,r-7,0,7);c.fill()}

@@ -1058,7 +1058,7 @@ const enemies=p=>players.filter(t=>t!==p&&t.alive&&(!TM()||t.team!==p.team));
    A broker may lose or repeat a packet, and netRecv() needs every input exactly once and in order: so packets are numbered, acknowledged and sent again.
    Rooms are public to anyone who knows the code, and brokers can read what they carry: nothing private is ever sent (inputs, fighters, emotes).
    roomHost() and roomDial() return the object kept in `peer`; both kinds of connection look the same: open, metadata, on(), send(), close(). */
-const NET_VER='cd3aff7295';                                                    // fingerprint of the code (build.js): two different builds would drift apart
+const NET_VER='77df2f1821';                                                    // fingerprint of the code (build.js): two different builds would drift apart
 // [address, ms a guest waits before trying it, ms between two packets]. Measured 2026-12-26: HiveMQ and Mosquitto deliver 30 packets a second, EMQX silently drops
 // everything above about 10 a second for one connection, so it comes last and its packets are bigger and rarer.
 const RLY={urls:[['wss://broker.hivemq.com:8884/mqtt',0,33],['wss://test.mosquitto.org:8081/mqtt',2500,33],['wss://broker.emqx.io:8084/mqtt',5000,125]],mk:u=>new MqSock(u),again:700,dead:12000,lead:4500};
@@ -2190,9 +2190,9 @@ function rrWorld(){if(!RR.b||rrLaw()!=2)return;const p=players[RR.b.id];if(!p||!
 function rrScreen(){const L=rrLaw();if(L<0||state=='menu')return;const Lw=LAWS[L],tw=PH.tw>=0,left=Math.max(0,Math.ceil((RR_T-RR.t)/60)),pop=RR.t<24?1+.25*(1-RR.t/24):1;
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.translate(W/2,CH.on?182:122);ctx.scale(pop,pop);   // Chaser Tag: below the match timer
   const txt=(tw?'🎲 TWIST: ':'📜 ')+Lw.ic+' '+Lw.n+'  ·  '+Lw.d;ctx.font='bold 15px system-ui';const pw=tw?100:70,bw=ctx.measureText(txt).width+pw+50,bh=30;
-  const g=ctx.createLinearGradient(0,-bh/2,0,bh/2);g.addColorStop(0,'#fde68a');g.addColorStop(.5,'#f59e0b');g.addColorStop(1,'#b45309');
-  ctx.shadowColor='rgba(251,191,36,.75)';ctx.shadowBlur=14;ctx.fillStyle=g;ctx.beginPath();ctx.roundRect?ctx.roundRect(-bw/2,-bh/2,bw,bh,15):ctx.rect(-bw/2,-bh/2,bw,bh);ctx.fill();
-  ctx.shadowBlur=0;ctx.strokeStyle='#fff7d6';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#3b1d00';ctx.fillText(txt,-(pw+2)/2,1);
+  glowSpr(ctx,'law'+Math.round(bw),Math.ceil(bw)+60,bh+60,(c,k)=>{const g=c.createLinearGradient(0,-bh/2,0,bh/2);g.addColorStop(0,'#fde68a');g.addColorStop(.5,'#f59e0b');g.addColorStop(1,'#b45309');
+    c.shadowColor='rgba(251,191,36,.75)';c.shadowBlur=14*k;c.fillStyle=g;c.beginPath();c.roundRect?c.roundRect(-bw/2,-bh/2,bw,bh,15):c.rect(-bw/2,-bh/2,bw,bh);c.fill();
+    c.shadowBlur=0;c.strokeStyle='#fff7d6';c.lineWidth=1.5;c.stroke()});ctx.fillStyle='#3b1d00';ctx.fillText(txt,-(pw+2)/2,1);
   ctx.fillStyle='rgba(59,29,0,.85)';ctx.beginPath();ctx.roundRect?ctx.roundRect(bw/2-pw-6,-bh/2+4,pw,bh-8,11):ctx.rect(bw/2-pw-6,-bh/2+4,pw,bh-8);ctx.fill();
   ctx.font='bold 13px system-ui';ctx.fillStyle=!tw&&left<=5&&fr%30<15?'#fca5a5':'#fde68a';ctx.fillText(tw?'ALL MATCH':'⏱ '+left+'s',bw/2-6-pw/2,1);ctx.restore();
   if(RR.t<100&&state=='play'){const k=RR.t/100,al=k<.15?k/.15:k>.75?(1-k)/.25:1,s=(tw?'🎲 TWIST: ':'📜 NEW LAW: ')+Lw.ic+' '+Lw.n;   // law announcement
@@ -2203,9 +2203,10 @@ function rrScreen(){const L=rrLaw();if(L<0||state=='menu')return;const Lw=LAWS[L
 function sdWorld(){if(!SD.on)return;ctx.save();
   for(let i=0;i<2;i++){const x=i?SD.R:SD.L,s=i?1:-1;
     ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(110,0,0,.38)';ctx.fillRect(s<0?x-3000:x,-800,3000,H+1600);
-    ctx.globalCompositeOperation='lighter';ctx.shadowColor='#ef4444';ctx.shadowBlur=26;ctx.fillStyle='rgba(239,68,68,.5)';ctx.fillRect(x-8,-800,16,H+1600);
-    ctx.fillStyle='#fee2e2';ctx.fillRect(x-1.5,-800,3,H+1600);ctx.shadowBlur=10;ctx.strokeStyle='#fca5a5';ctx.lineWidth=1.6;
-    for(let k=0;k<2;k++){ctx.beginPath();for(let y=-200;y<=H+200;y+=16){const j=Math.sin(y*.41+fr*.9+k*2+x)*5+(((fr*7+y*3+k*11)%13)-6)*.8;if(y==-200)ctx.moveTo(x+j,y);else ctx.lineTo(x+j,y)}ctx.stroke()}}
+    ctx.globalCompositeOperation='lighter';if(!GFX.low){const g=ctx.createLinearGradient(x-34,0,x+34,0);for(const[o,a]of[[0,0],[.15,.04],[.3,.17],[.4,.28],[.5,.33],[.6,.28],[.7,.17],[.85,.04],[1,0]])g.addColorStop(o,'rgba(239,68,68,'+a+')');ctx.fillStyle=g;ctx.fillRect(x-34,-800,68,H+1600)}   // glow
+    ctx.fillStyle='rgba(239,68,68,.5)';ctx.fillRect(x-8,-800,16,H+1600);
+    ctx.fillStyle='#fee2e2';ctx.fillRect(x-1.5,-800,3,H+1600);ctx.strokeStyle='#fca5a5';ctx.lineWidth=1.6;
+    for(let k=0;k<2;k++){ctx.beginPath();for(let y=-200;y<=H+200;y+=16){const j=Math.sin(y*.41+fr*.9+k*2+x)*5+(((fr*7+y*3+k*11)%13)-6)*.8;if(y==-200)ctx.moveTo(x+j,y);else ctx.lineTo(x+j,y)}glowStroke(ctx,'#ef4444',10);ctx.stroke()}}
   ctx.restore()}
 function sdScreen(){if(!phOn()||state=='menu'||CH.on)return;const left=(SD_T-SD.t)/60;
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
@@ -2236,6 +2237,27 @@ function drawIce(x,y,sz,t){const w=46*sz,h=94*sz,l=x-w/2,tp=y-h+4,cr=t<45;ctx.sa
   if(cr){ctx.strokeStyle='#bae6fd';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(l+w*.6,tp);ctx.lineTo(l+w*.45,tp+h*.3);ctx.lineTo(l+w*.7,tp+h*.5);ctx.moveTo(l+w*.45,tp+h*.3);ctx.lineTo(l+w*.2,tp+h*.42);ctx.stroke()}
   ctx.restore()}
 
+/* ===================== GRAPHICS QUALITY (Settings: Auto / High / Low) + CHEAP GLOWS =====================
+   Render-only. A canvas blur is recalculated every time it is drawn and its price grows with the area, so:
+   glowSpr() paints a glowing shape once and reuses the picture; glowStroke() replaces the blur of big rings and lines with a few soft, wide strokes.
+   Low: no glows on the battle canvas and no match-point colour split. Auto starts on High and drops to Low for this visit when fights keep missing frames. */
+const GFX={low:0,auto:0,n:0,slow:0};
+{const D=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');                              // battle canvas only: portraits, menus, the duel and the 3D viewer keep their look
+  if(D&&D.set)Object.defineProperty(ctx,'shadowBlur',{configurable:true,get(){return D.get.call(ctx)},set(v){D.set.call(ctx,GFX.low?0:v)}})}
+function gfxSet(){GFX.low=SET.gfx=='low'||SET.gfx=='auto'&&GFX.auto?1:0;GFX.n=GFX.slow=0}                                // Settings changed
+function gfxTick(ms){                                                        // main loop, ms = real time since the last frame
+  if(SET.gfx!='auto'||GFX.low||state!='play'||ms>=100){if(state!='play')GFX.n=GFX.slow=0;return}                      // 100+ = the tab was away or a one-off hitch
+  if(ms>24)GFX.slow++;if(++GFX.n<180)return;                                 // every 180 frames of a fight: over a third of them late?
+  if(GFX.slow>60){GFX.auto=1;gfxSet()}else GFX.n=GFX.slow=0}
+const GSPR=new Map();
+function glowSpr(c,key,w,h,paint){                                           // draws the w x h picture `key`, centred on 0,0. paint(g) runs once, at 2x: blurs ignore the scale, so it gives them doubled
+  key+=GFX.low?'|low':'';let q=GSPR.get(key);
+  if(!q){if(GSPR.size>150)GSPR.clear();q=document.createElement('canvas');q.width=Math.ceil(w*2);q.height=Math.ceil(h*2);const g=q.getContext('2d');g.scale(2,2);g.translate(w/2,h/2);paint(g,GFX.low?0:2);GSPR.set(key,q)}
+  c.drawImage(q,-w/2,-h/2,w,h)}
+function glowStroke(c,col,blur){                                             // strokes the current path softly in `col`: call right before the real stroke()
+  if(GFX.low)return;const lw=c.lineWidth,st=c.strokeStyle,al=c.globalAlpha,k=al*Math.min(1,lw/(blur*1.25));c.strokeStyle=col;
+  for(const[w,a]of[[2,.14],[1.6,.18],[1.2,.2],[.8,.22],[.4,.22]]){c.lineWidth=lw+blur*w;c.globalAlpha=a*k;c.stroke()}
+  c.lineWidth=lw;c.strokeStyle=st;c.globalAlpha=al}
 /* ===================== ⏫ JUMP PADS (stage gimmick) =====================
    Map data: pads:[{pi: platform index, o: x offset on it, w: width, h: launch apex height px, vx: sideways push, lk: frames of no air-steer}].
    A pad rides its platform (PL[pi] is already in every snapshot), so pads on moving platforms stay in sync for free.
@@ -2508,7 +2530,7 @@ function drawPropFx(){for(let i=PFX.length-1;i>=0;i--)if((PFX[i].t+=DT)>=PFX[i].
     else{const R=PROP.blastR,k=1-(1-u)*(1-u)*(1-u);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1-u;
       const g=ctx.createRadialGradient(e.x,e.y,2,e.x,e.y,R*(.4+.6*k));g.addColorStop(0,'#fff7cc');g.addColorStop(.3,'#fde047');g.addColorStop(.65,'rgba(249,115,22,.7)');g.addColorStop(1,'rgba(239,68,68,0)');
       ctx.fillStyle=g;ctx.beginPath();ctx.arc(e.x,e.y,R*(.4+.6*k),0,7);ctx.fill();
-      ctx.shadowColor='#fb923c';ctx.shadowBlur=24;ctx.strokeStyle='#fde68a';ctx.lineWidth=8*(1-u)+1;ctx.beginPath();ctx.arc(e.x,e.y,R*k,0,7);ctx.stroke()}
+      ctx.strokeStyle='#fde68a';ctx.lineWidth=8*(1-u)+1;ctx.beginPath();ctx.arc(e.x,e.y,R*k,0,7);glowStroke(ctx,'#fb923c',24);ctx.stroke()}
     ctx.restore()}}
 function drawProps(c,al){for(const q of stageProps){c.save();c.lineCap=c.lineJoin='round';
   if(q.k=='barrel'){if(q.active)drawBarrel(c,q,lerp(q.px,q.x,al),lerp(q.py,q.y,al),lerp(q.prot,q.rot,al))}
@@ -2516,8 +2538,8 @@ function drawProps(c,al){for(const q of stageProps){c.save();c.lineCap=c.lineJoi
   c.restore()}}
 function drawBarrel(c,b,x,y,rot){const r=PROP.r,ig=b.ignited>0,hot=ig&&Math.floor(b.ignited/(b.ignited<50?4:9))%2==0,col=hot?'#fff1c2':ig?'#fb923c':'#f87171';
   c.translate(x,y);c.save();c.rotate(rot);
-  c.shadowColor=ig?'#fb923c':'#ef4444';c.shadowBlur=ig?26:14;c.fillStyle=hot?'#dc2626':'#7f1d1d';c.beginPath();c.arc(0,0,r-1.5,0,7);c.fill();   // body + neon rim
-  c.strokeStyle=col;c.lineWidth=3;c.stroke();c.shadowBlur=0;
+  glowSpr(c,'barrel'+(ig?hot?2:1:0),2*r+90,2*r+90,(g,k)=>{g.shadowColor=ig?'#fb923c':'#ef4444';g.shadowBlur=(ig?26:14)*k;g.fillStyle=hot?'#dc2626':'#7f1d1d';g.beginPath();g.arc(0,0,r-1.5,0,7);g.fill();   // body + neon rim
+    g.strokeStyle=col;g.lineWidth=3;g.stroke()});
   c.strokeStyle='rgba(0,0,0,.4)';c.lineWidth=2;c.beginPath();for(let i=-1;i<=1;i++){const h=Math.sqrt((r-5)*(r-5)-i*i*81);c.moveTo(i*9,-h);c.lineTo(i*9,h)}c.stroke();   // staves (show the roll)
   c.fillStyle='#fbbf24';c.beginPath();c.moveTo(0,-12);c.lineTo(11,8);c.lineTo(-11,8);c.closePath();c.fill();                              // hazard sign
   c.fillStyle='#1c0a0a';c.fillRect(-1.5,-5,3,7);c.fillRect(-1.5,4,3,2.5);
@@ -2532,9 +2554,9 @@ function drawPend(c,q,a){const L=q.length,r=q.radius,h=q.hazardActive,near=Math.
   c.translate(q.anchorX,q.anchorY);c.fillStyle='#334155';c.fillRect(-16,-6,32,8);c.fillStyle='#94a3b8';c.fillRect(-16,-6,32,2);
   if(h){c.save();c.globalCompositeOperation='lighter';c.strokeStyle='rgba(244,63,94,.35)';c.lineWidth=r*1.3;const d=q.angularVelocity>0?-1:1,s=Math.PI/2-a;c.beginPath();c.arc(0,0,L,s-(d>0?.32:0),s+(d<0?.32:0));c.stroke();c.restore()}   // motion trail behind the head
   c.rotate(-a);c.strokeStyle='#94a3b8';c.lineWidth=2.5;for(let y=6;y<L-r;y+=11){c.beginPath();c.ellipse(0,y,((y/11|0)%2)?2:4,6,0,0,7);c.stroke()}   // chain
-  c.translate(0,L);c.shadowColor=col;c.shadowBlur=10+16*near;
+  c.translate(0,L);const lv=Math.round(near*6);glowSpr(c,'pend'+r+col+lv,2*r+100,2*r+100,(c,k)=>{c.shadowColor=col;c.shadowBlur=(10+16*lv/6)*k;                 // glow in 7 steps
   c.fillStyle=h?'#fecdd3':'#cbd5e1';c.beginPath();for(let i=0;i<8;i++){const t=i*Math.PI/4+Math.PI/8,x=Math.cos(t),y=Math.sin(t);c.moveTo(x*(r-7)-y*5,y*(r-7)+x*5);c.lineTo(x*(r+4),y*(r+4));c.lineTo(x*(r-7)+y*5,y*(r-7)-x*5)}c.fill();   // spikes
-  c.fillStyle=h?'#4c0519':'#1e1b4b';c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.arc(0,0,r-6,0,7);c.fill();c.stroke();c.shadowBlur=0;
+  c.fillStyle=h?'#4c0519':'#1e1b4b';c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.arc(0,0,r-6,0,7);c.fill();c.stroke()});
   if(q.skin=='chandelier'){c.strokeStyle='#fde68a';c.lineWidth=3;c.beginPath();c.ellipse(0,-4,r+8,7,0,0,Math.PI);c.stroke();                       // candle ring
     for(let i=-1;i<=1;i++){const x=i*(r+4),y=i?-6:2;c.fillStyle='#fef3c7';c.fillRect(x-2,y-9,4,9);c.fillStyle='#fb923c';c.shadowColor='#fbbf24';c.shadowBlur=14;c.beginPath();c.ellipse(x,y-13,2.6,4.5+Math.sin(fr*.4+i*2),0,0,7);c.fill();c.shadowBlur=0}}
   c.rotate(a);const g=c.createRadialGradient(-8,-9,1,0,0,r-6);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(.4,'rgba(255,255,255,.1)');g.addColorStop(1,'rgba(0,0,0,.35)');c.fillStyle=g;c.beginPath();c.arc(0,0,r-7,0,7);c.fill()}
@@ -4431,9 +4453,9 @@ function draw1(){
     ctx.lineWidth=4;ctx.strokeStyle='#000b';ctx.strokeText(o.s,o.x,o.y);ctx.fillStyle=o.c;ctx.fillText(o.s,o.x,o.y)}
   ctx.globalAlpha=1;
   if(koFx){koFx.t+=RT;const q=koFx.t/.55;                                                   // KO shockwave: animates in real time, so it keeps expanding through the freeze
-    if(q>=1)koFx=null;else{ctx.save();ctx.lineCap='round';ctx.shadowColor='#fde68a';ctx.shadowBlur=22;
+    if(q>=1)koFx=null;else{ctx.save();ctx.lineCap='round';
       for(const[d,w,c]of[[0,10,'#fff'],[.18,5,'#fbbf24']]){const k=Math.max(0,(q-d)/(1-d));if(k<=0)continue;ctx.globalAlpha=1-k;ctx.strokeStyle=c;ctx.lineWidth=w*(1-k)+1;
-        ctx.beginPath();ctx.arc(koFx.x,koFx.y,20+300*(1-Math.pow(1-k,3)),0,7);ctx.stroke()}ctx.restore()}}
+        ctx.beginPath();ctx.arc(koFx.x,koFx.y,20+300*(1-Math.pow(1-k,3)),0,7);glowStroke(ctx,'#fde68a',22);ctx.stroke()}ctx.restore()}}
   mfWorld();                                                                                 // match-point golden shockwave
   ctx.restore(); // end of camera transform: HUD below is screen-space
   if(SPLIT&&!sportCompose())return;                                                          // 🏁 local race split screen
@@ -4792,8 +4814,8 @@ function phBadge(x,y,n){ctx.save();ctx.font='bold 12px system-ui';ctx.textAlign=
 // ---- match-point impact frame: golden shockwave (world space) + inverted frame / flash (screen space) ----
 function mfWorld(){if(!MF)return;const t=MF.t;if(t>1.1)return;ctx.save();ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
   for(const[d,wd,c]of[[0,14,'#fde68a'],[.08,8,'#f59e0b'],[.2,4,'#fff7cc']]){const k=Math.max(0,(t-d)/.9);if(k<=0||k>=1)continue;
-    ctx.globalAlpha=1-k;ctx.strokeStyle=c;ctx.shadowColor='#fbbf24';ctx.shadowBlur=26;ctx.lineWidth=wd*(1-k)+1;
-    ctx.beginPath();ctx.arc(MF.x,MF.y,20+430*(1-Math.pow(1-k,3)),0,7);ctx.stroke()}   // shockwave ring 20 -> 450 px
+    ctx.globalAlpha=1-k;ctx.strokeStyle=c;ctx.lineWidth=wd*(1-k)+1;
+    ctx.beginPath();ctx.arc(MF.x,MF.y,20+430*(1-Math.pow(1-k,3)),0,7);glowStroke(ctx,'#fbbf24',26);ctx.stroke()}   // shockwave ring 20 -> 450 px
   const k=Math.min(1,t/.5);if(k<1){ctx.globalAlpha=1-k;ctx.strokeStyle='#fde68a';ctx.lineWidth=3;ctx.beginPath();       // explosive gold rays
     for(let i=0;i<18;i++){const a=i*.349+.17*Math.sin(i*7.3),r0=20+160*k,r1=r0+60+50*Math.sin(i*3.1);ctx.moveTo(MF.x+Math.cos(a)*r0,MF.y+Math.sin(a)*r0);ctx.lineTo(MF.x+Math.cos(a)*r1,MF.y+Math.sin(a)*r1)}ctx.stroke()}
   ctx.restore()}
@@ -4804,19 +4826,21 @@ function mfScreen(){if(!MF)return;const t=MF.t;MF.t+=RT;
   else if(t<.3){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=(.3-t)/.25*.7;ctx.fillStyle='#fff4c2';ctx.fillRect(0,0,W,H);ctx.restore()}   // golden flash
   if(t>1.4)MF=null}
 // RADIAL CHROMATIC ABERRATION: the frame is split into R / G / B copies; red is scaled up and blue down about the impact's screen point,
-// so fringes grow toward the edges. Strength rises to its peak on frame 3 (t = 0.05 s) and fades out by CLX.caEnd. Three cached buffers.
+// so fringes grow toward the edges. Strength rises to its peak on frame 3 (t = 0.05 s) and fades out by CLX.caEnd. Three cached buffers;
+// the red and blue copies only show as fringes, so they are made at half size: a quarter of the pixels to copy. Off on Low graphics.
 // The battle canvas is transparent over the separate background layer, so every channel buffer is masked back to the frame's alpha.
 let caR=null,caG=null,caB=null;
-function caBuf(){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;return c}
-function caScreen(t){if(t>=CLX.caEnd||SET.shake=='off'||noFlash())return;const pk=.05,a=t<pk?t/pk:Math.pow(1-(t-pk)/(CLX.caEnd-pk),2);if(a<.02)return;
-  if(!caR||caR.width!==cv.width||caR.height!==cv.height){caR=caBuf();caG=caBuf();caB=caBuf()}
+function caBuf(k){const c=document.createElement('canvas');c.width=Math.ceil(cv.width*k);c.height=Math.ceil(cv.height*k);return c}
+function caScreen(t){if(GFX.low||t>=CLX.caEnd||SET.shake=='off'||noFlash())return;const pk=.05,a=t<pk?t/pk:Math.pow(1-(t-pk)/(CLX.caEnd-pk),2);if(a<.02)return;
+  if(!caG||caG.width!==cv.width||caG.height!==cv.height){caR=caBuf(.5);caG=caBuf(1);caB=caBuf(.5)}
   const sx=cv.width/W,ox=((MF.x-CAM.x)*CAM.z+W/2)*sx,oy=((MF.y-CAM.y)*CAM.z+H/2)*sx,s=CLX.caMax*a/(Math.max(W,H)/2);
-  for(const[b,col]of[[caR,'#f00'],[caG,'#0f0'],[caB,'#00f']]){const c=b.getContext('2d');c.globalCompositeOperation='copy';c.drawImage(cv,0,0);
-    c.globalCompositeOperation='multiply';c.fillStyle=col;c.fillRect(0,0,b.width,b.height);
-    c.globalCompositeOperation='destination-in';c.drawImage(cv,0,0)}                                   // keep the original alpha (transparent stays transparent)
-  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='copy';ctx.drawImage(caG,0,0);   // green stays in place
+  const w=cv.width,h=cv.height,g=caG.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(cv,0,0);   // caG = the untouched frame
+  const only=(c,src,col,cw,ch)=>{c.globalCompositeOperation='multiply';c.fillStyle=col;c.fillRect(0,0,cw,ch);
+    c.globalCompositeOperation='destination-in';c.drawImage(src,0,0,cw,ch)};                                    // one colour channel; keeps the original alpha (transparent stays transparent)
+  for(const[b,col]of[[caR,'#f00'],[caB,'#00f']]){const c=b.getContext('2d');c.globalCompositeOperation='copy';c.drawImage(caG,0,0,b.width,b.height);only(c,caG,col,b.width,b.height)}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;only(ctx,caG,'#0f0',w,h);                        // green stays in place
   ctx.globalCompositeOperation='lighter';
-  for(const[b,k]of[[caR,1+s],[caB,1-s]]){ctx.setTransform(k,0,0,k,ox*(1-k),oy*(1-k));ctx.drawImage(b,0,0)}
+  for(const[b,k]of[[caR,1+s],[caB,1-s]]){ctx.setTransform(k,0,0,k,ox*(1-k),oy*(1-k));ctx.drawImage(b,0,0,w,h)}
   ctx.restore()}
 // ---- post-match accolades (#res) ----
 function phAccolades(mw){const el=$('acc');if(!el)return;if(!phOn()){el.innerHTML='';return}
@@ -6748,14 +6772,14 @@ function grandScroll(){const st=story.st||{dmg:0,pd:0},f=story.ft||0,mm=Math.flo
    Both are menu overlays (the game state stays 'menu'). Preferences apply live and are saved by "Save & Close" (Esc does the same).
    SET.vol / SET.mute -> master GainNode every sound goes through.  SET.shake -> screen-shake multiplier in draw().
    SET.nums -> numeric damage pop-ups ('-12') on/off (text pop-ups like PARRY! stay).  SET.debug -> hitbox / animation debug view (same as the ` key). */
-const SET_KEY='stickbrawl.settings.v1',SET_DEF={vol:.8,music:.6,mute:false,shake:'full',nums:true,debug:false,model3d:false,flash:typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches?'reduced':'full',cb:false,touch:'auto',emotes:true},SHAKE_MUL={full:1,reduced:.4,off:0};
+const SET_KEY='stickbrawl.settings.v1',SET_DEF={vol:.8,music:.6,mute:false,shake:'full',nums:true,gfx:'auto',debug:false,model3d:false,flash:typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches?'reduced':'full',cb:false,touch:'auto',emotes:true},SHAKE_MUL={full:1,reduced:.4,off:0};
 let SET=(()=>{try{const s=JSON.parse(localStorage.getItem(SET_KEY)||'null');return{...SET_DEF,...(s&&typeof s=='object'?s:{})}}catch(e){return{...SET_DEF}}})();
-if(!(SET.shake in SHAKE_MUL))SET.shake='full';if(SET.flash!='reduced')SET.flash='full';if(SET.touch!='on'&&SET.touch!='off')SET.touch='auto';SET.vol=Math.max(0,Math.min(1,+SET.vol||0));SET.music=Math.max(0,Math.min(1,SET.music==null?.6:+SET.music||0));
+if(!(SET.shake in SHAKE_MUL))SET.shake='full';if(SET.flash!='reduced')SET.flash='full';if(SET.gfx!='high'&&SET.gfx!='low')SET.gfx='auto';if(SET.touch!='on'&&SET.touch!='off')SET.touch='auto';SET.vol=Math.max(0,Math.min(1,+SET.vol||0));SET.music=Math.max(0,Math.min(1,SET.music==null?.6:+SET.music||0));
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}}
 function applyAudio(){if(AC&&AC.master)try{AC.master.gain.setTargetAtTime(SET.mute?0:SET.vol,AC.currentTime,.02);
   if(AC.bgmGain)AC.bgmGain.gain.setTargetAtTime(SET.mute?0:BGM_MIX*SET.music*SET.music,AC.currentTime,.05)}catch(e){}}   // music: own gain (squared = perceptual taper), always under the master
 const BGM_MIX=.55;   // music bus headroom: keeps the soundtrack under hits / UI clicks at equal slider positions
-function applySettings(){applyAudio();dbg=SET.debug?1:0}
+function applySettings(){applyAudio();gfxSet();dbg=SET.debug?1:0}
 // every save-data key the game writes (Reset All Progress); workshop creations only when the box is ticked
 const PROGRESS_KEYS=()=>[SAVE_KEY,SAVE_V1,AURA_KEY,RACE_KEY,RACE_KEY2,'stickbrawl.pov',GNT_KEY,PROG_KEY,RUN_KEY,CO_KEY],CREATION_KEYS=()=>Object.values(WSK);
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -6766,6 +6790,7 @@ function renderSettings(){
     '<div class="srow"><span>Master volume</span><div class="vol"><input type="range" id="svol" min="0" max="100" step="1" value="'+Math.round(SET.vol*100)+'"><b id="svolv">'+Math.round(SET.vol*100)+'%</b></div></div>'+
     '<div class="srow"><span>Music volume</span><div class="vol"><input type="range" id="smus" min="0" max="100" step="1" value="'+Math.round(SET.music*100)+'"><b id="smusv">'+Math.round(SET.music*100)+'%</b></div></div>'+
     '<div class="srow"><span>Mute</span>'+seg('mute',[[false,'Sound on'],[true,'Muted']])+'</div>'+
+    '<div class="srow"><span>Graphics'+(SET.gfx=='auto'&&GFX.low?' (now Low)':'')+'</span>'+seg('gfx',[['auto','Auto'],['high','High'],['low','Low']])+'</div>'+
     '<div class="srow"><span>Screen shake</span>'+seg('shake',[['full','Full'],['reduced','Reduced'],['off','Off']])+'</div>'+
     '<div class="srow"><span>Flashes</span>'+seg('flash',[['full','Full'],['reduced','Reduced']])+'</div>'+
     '<div class="srow"><span>Colourblind team colours</span>'+seg('cb',[[true,'ON'],[false,'OFF']])+'</div>'+
@@ -8399,7 +8424,7 @@ const simFix=()=>{acc=0},                                                       
   drawFix=()=>{if(ctx.reset)ctx.reset();else ctx.setTransform(1,0,0,1,0,0)};                   // drop the save() levels, alpha and clip the broken draw left behind
 (function loop(now){
   requestAnimationFrame(loop);
-  const ms=Math.max(0,Math.min(now-last,100));last=now;guard(touchTick);                       // >= 0: a rAF stamp can precede the last performance.now() (negative DT would make damp() overshoot)
+  const ms=Math.max(0,Math.min(now-last,100));last=now;gfxTick(ms);guard(touchTick);                       // >= 0: a rAF stamp can precede the last performance.now() (negative DT would make damp() overshoot)
   if(POV.isOpen()){guard(bgmTick);guard(()=>POV.frame(now));return}                            // 🥊 First-Person Duel: own loop, own state
   if(TROPHY.isOpen()){guard(bgmTick);guard(()=>TROPHY.frame(now));return}                      // 🔍 3D viewer: the game is frozen behind it
   guard(()=>runSim(ms),simFix);guard(tutTick);guard(progTick);guard(emoTick);guard(bgmTick);if(state=='menu')PH.sig='';   // main menu = the rivalry session ends; bgmTick = music sequencer (look-ahead, see BGM)

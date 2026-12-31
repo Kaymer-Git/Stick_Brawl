@@ -69,9 +69,9 @@ function draw1(){
     ctx.lineWidth=4;ctx.strokeStyle='#000b';ctx.strokeText(o.s,o.x,o.y);ctx.fillStyle=o.c;ctx.fillText(o.s,o.x,o.y)}
   ctx.globalAlpha=1;
   if(koFx){koFx.t+=RT;const q=koFx.t/.55;                                                   // KO shockwave: animates in real time, so it keeps expanding through the freeze
-    if(q>=1)koFx=null;else{ctx.save();ctx.lineCap='round';ctx.shadowColor='#fde68a';ctx.shadowBlur=22;
+    if(q>=1)koFx=null;else{ctx.save();ctx.lineCap='round';
       for(const[d,w,c]of[[0,10,'#fff'],[.18,5,'#fbbf24']]){const k=Math.max(0,(q-d)/(1-d));if(k<=0)continue;ctx.globalAlpha=1-k;ctx.strokeStyle=c;ctx.lineWidth=w*(1-k)+1;
-        ctx.beginPath();ctx.arc(koFx.x,koFx.y,20+300*(1-Math.pow(1-k,3)),0,7);ctx.stroke()}ctx.restore()}}
+        ctx.beginPath();ctx.arc(koFx.x,koFx.y,20+300*(1-Math.pow(1-k,3)),0,7);glowStroke(ctx,'#fde68a',22);ctx.stroke()}ctx.restore()}}
   mfWorld();                                                                                 // match-point golden shockwave
   ctx.restore(); // end of camera transform: HUD below is screen-space
   if(SPLIT&&!sportCompose())return;                                                          // 🏁 local race split screen

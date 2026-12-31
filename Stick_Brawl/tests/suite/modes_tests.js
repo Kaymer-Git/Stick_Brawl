@@ -51,3 +51,14 @@ T('M_stateCopySport',()=>{let n=0;for(const m of['race','volley','soccer']){leav
 T('M_menuButtons',()=>{const b=[...document.querySelectorAll('#menu button')],bad=b.filter(e=>!e.onclick||!(e.textContent.trim()||e.getAttribute('aria-label'))).map(e=>e.id);return okIf(b.length==19&&!bad.length,{n:b.length,bad})});
 T('M_menuFits',()=>{leaveSolo();state='menu';show('menu');fitMenu();const m=document.querySelector('.mi').getBoundingClientRect(),w=$('wrap').getBoundingClientRect(),over=[...document.querySelectorAll('#menu .sh b,#menu button')].filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>e.textContent);return okIf(m.top>=w.top-1&&m.bottom<=w.bottom&&!over.length,{m:[m.top|0,m.bottom|0],w:[w.top|0,w.bottom|0],over,scale:document.querySelector('.mi').style.transform})});
 }
+
+T('G_quality',()=>{const g0=SET.gfx,a0=GFX.auto,s0=state,r={},feed=(ms,n)=>{for(let i=0;i<n;i++)gfxTick(ms)};
+  try{GFX.auto=0;SET.gfx='high';gfxSet();ctx.shadowBlur=9;r.high=ctx.shadowBlur;SET.gfx='low';gfxSet();ctx.shadowBlur=9;r.low=ctx.shadowBlur;
+    SET.gfx='auto';gfxSet();state='play';feed(16,400);r.fast=GFX.low;feed(100,400);r.away=GFX.low;state='menu';feed(40,400);r.menu=GFX.low;
+    state='play';feed(40,200);r.slow=GFX.low;SET.gfx='high';gfxSet();feed(40,400);r.forced=GFX.low}
+  finally{state=s0;SET.gfx=g0;GFX.auto=a0;gfxSet();ctx.shadowBlur=0}
+  return JSON.stringify(r)=='{"high":9,"low":0,"fast":0,"away":0,"menu":0,"slow":1,"forced":0}'?r:'FAIL '+JSON.stringify(r)});
+T('G_sameFight',()=>{const g0=SET.gfx,h=[];                                  // the quality setting must never change the simulation
+  try{for(const q of['high','low']){SET.gfx=q;gfxSet();setup(1,[ai('ninja'),ai('tank'),ai('mage'),ai('pyro')],'',4711);const a=[];run(1500,i=>{if(i%100==0)draw();if(i%250==249)a.push(hashState(snap()))});
+    MF={x:600,y:300,t:.1,a:0,v:1,z:1};draw();MF=null;h.push(a.join(','))}}
+  finally{SET.gfx=g0;gfxSet()}return h[0].length&&h[0]===h[1]?'ok':'FAIL '+h.join(' / ')});

@@ -7,7 +7,7 @@ const simFix=()=>{acc=0},                                                       
   drawFix=()=>{if(ctx.reset)ctx.reset();else ctx.setTransform(1,0,0,1,0,0)};                   // drop the save() levels, alpha and clip the broken draw left behind
 (function loop(now){
   requestAnimationFrame(loop);
-  const ms=Math.max(0,Math.min(now-last,100));last=now;guard(touchTick);                       // >= 0: a rAF stamp can precede the last performance.now() (negative DT would make damp() overshoot)
+  const ms=Math.max(0,Math.min(now-last,100));last=now;gfxTick(ms);guard(touchTick);                       // >= 0: a rAF stamp can precede the last performance.now() (negative DT would make damp() overshoot)
   if(POV.isOpen()){guard(bgmTick);guard(()=>POV.frame(now));return}                            // 🥊 First-Person Duel: own loop, own state
   if(TROPHY.isOpen()){guard(bgmTick);guard(()=>TROPHY.frame(now));return}                      // 🔍 3D viewer: the game is frozen behind it
   guard(()=>runSim(ms),simFix);guard(tutTick);guard(progTick);guard(emoTick);guard(bgmTick);if(state=='menu')PH.sig='';   // main menu = the rivalry session ends; bgmTick = music sequencer (look-ahead, see BGM)
