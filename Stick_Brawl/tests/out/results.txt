@@ -1,0 +1,45 @@
+S2_twoPeers          {"race2":{"compared":60,"differ":0,"rollbacks":678,"desync":0,"S":[[0,11],[0,9]]},"volley2":{"compared":60,"differ":0,"rollbacks":688,"desync":0,"S":[22,[6,5]]},"volley4":{"compared":60,"differ":0,"rollbacks":1242,"desync":0,"S":[29,[5,5]]},"soccer2":{"compared":60,"differ":0,"rollbacks":690,"desync":0,"S":[0,[0,1]]},"soccer4":{"compared":60,"differ":0,"rollbacks":1244,"desync":0,"S":[1,[0,0]]}}
+S2_rollback          {"race2":{"rb":250,"mism":0,"bad":"","desync":0},"volley2":{"rb":304,"mism":0,"bad":"","desync":0},"volley4":{"rb":304,"mism":0,"bad":"","desync":0},"soccer2":{"rb":304,"mism":0,"bad":"","desync":0},"soccer4":{"rb":304,"mism":0,"bad":"","desync":0}}
+K_fuzz               {"n":18,"seen":{"th":15532,"aa":50486,"sa":8454,"ad":6870,"su":4254,"ap":24912,"sd":6024,"au":23996,"brk":26},"bad":[]}
+P_frame              {"volley":[4,6.6],"mid":[8.2,10.5],"goal":[10.4,13.2],"wide":[8.2,10.6]}
+K_projDraw           {"n":3571,"bad":[]}
+K_balance1           {"n":46,"long":0,"W":{"ninja":[3,8],"tank":[5,6],"brawler":[3,6],"duelist":[3,8],"ranger":[4,6],"mage":[1,4],"engineer":[5,6],"reaper":[2,6],"grappler":[3,6],"monk":[3,6],"valkyrie":[4,6],"pyro":[1,6],"samurai":[1,6],"shadow":[3,6],"pirate":[4,6]}}
+K_balance3           {"n":44,"long":0,"W":{"ninja":[2,4],"mage":[2,8],"tank":[4,6],"ranger":[3,6],"reaper":[4,6],"brawler":[1,6],"duelist":[2,4],"monk":[2,6],"engineer":[4,6],"pyro":[3,6],"grappler":[3,6],"shadow":[3,6],"valkyrie":[4,6],"pirate":[3,6],"samurai":[3,6]}}
+K_balance2           {"n":46,"long":0,"W":{"ninja":[1,6],"ranger":[5,8],"reaper":[5,8],"tank":[3,6],"brawler":[3,6],"duelist":[3,6],"monk":[6,8],"mage":[2,4],"engineer":[3,4],"pyro":[4,8],"grappler":[1,4],"shadow":[3,8],"valkyrie":[2,4],"pirate":[2,8],"samurai":[3,4]}}
+S2_replay            {"race2":{"sm":"race","rows":15,"same":true,"restored":true},"volley2":{"sm":"volley","rows":15,"same":true,"restored":true},"volley4":{"sm":"volley","rows":15,"same":true,"restored":true},"soccer2":{"sm":"soccer","rows":15,"same":true,"restored":true},"soccer4":{"sm":"soccer","rows":15,"same":true,"restored":true},"race1":{"sm":"race","rows":15,"same":true,"restored":true}}
+S2_determinism       {"race2":{"same":true,"n":66},"volley2":{"same":true,"n":85},"volley4":{"same":true,"n":100},"soccer2":{"same":true,"n":100},"soccer4":{"same":true,"n":100}}
+K_diReplay           {"map0":{"flag":1,"map":0,"end":2196158266,"bent":17,"ticks":2400,"same":true,"old":0,"fields":false,"differs":true,"rb":198,"mis":0},"map3":{"flag":1,"map":3,"end":549037627,"bent":17,"ticks":2400,"same":true,"old":0,"fields":false,"differs":true,"rb":198,"mis":0}}
+K_bossAI             {"colossus":"0/4 21s","tempest":"3/4 25s","umbra":"2/4 25s"}
+K_boss               {"r":{"colossus":["charge,rain,slam",3],"tempest":["dive,march,beam",3],"umbra":["lanes,orbs,blink",3],"slamHitsAt":49,"open":13,"back":[true,true]},"bad":[]}
+S2_sbAi              [{"n":2,"state":"over","score":[16,11],"half":2,"ticks":14643,"power":2,"own":8},{"n":4,"state":"over","score":[7,6],"half":2,"ticks":13286,"power":6,"own":7}]
+K_balance0           {"n":44,"long":0,"W":{"ninja":[2,6],"duelist":[3,6],"tank":[3,6],"mage":[2,8],"engineer":[5,8],"ranger":[2,4],"reaper":[2,4],"brawler":[4,6],"grappler":[4,8],"monk":[1,4],"valkyrie":[4,8],"pyro":[2,4],"samurai":[4,8],"shadow":[1,4],"pirate":[3,4]}}
+S2_vbAi              [{"n":2,"state":"over","score":[2,7],"ticks":4715,"spikes":27,"hits":66,"longest":10,"why":{"KILL!":9}},{"n":4,"state":"over","score":[7,4],"ticks":27554,"spikes":214,"hits":567,"longest":159,"why":{"KILL!":5,"OUT!":2,"4 TOUCHES!":4}}]
+K_rollback           {"map0":[52,0],"map3":[52,0],"map5":[52,0]}
+K_moves              {"ninja":{"au":5,"ad":4,"ap":5,"aa":5,"su":8,"sd":0,"sa":0},"tank":{"au":12,"ad":10,"ap":12,"aa":11,"su":11,"sd":0,"sa":13},"ranger":{"au":6,"ad":5,"ap":6,"aa":6,"su":7,"sd":9,"sa":0},"mage":{"au":8,"ad":7,"ap":8,"aa":8,"su":7,"sd":6,"sa":10},"duelist":{"au":8,"ad":7,"ap":8,"aa":8,"su":9,"sd":0,"sa":10},"brawler":{"au":8,"ad":7,"ap":8,"aa":8,"su":9,"sd":11,"sa":11},"reaper":{"au":8,"ad":7,"ap":8,"aa":8,"su":8,"sd":7,"sa":8},"engineer":{"au":8,"ad":7,"ap":8,"aa":8,"su":6,"sd":6,"sa":0},"monk":{"au":9,"ad":8,"ap":9,"aa":9,"su":8,"sd":0,"sa":9},"grappler":{"au":7,"ad":6,"ap":7,"aa":7,"su":10,"sd":10,"sa":12},"pyro":{"au":4,"ad":4,"ap":4,"aa":4,"su":7,"sd":6,"sa":12},"valkyrie":{"au":6,"ad":5,"ap":6,"aa":6,"su":8,"sd":4,"sa":0},"shadow":{"au":8,"ad":7,"ap":8,"aa":8,"su":10,"sd":0,"sa":0},"samurai":{"au":7,"ad":6,"ap":7,"aa":7,"su":9,"sd":9,"sa":10},"pirate":{"au":8,"ad":7,"ap":8,"aa":8,"su":9,"sd":10,"sa":0}}
+K_adapt              {"jump":[{"👁 Reads your jumps":2,"👁 Reads your dodges":3},{"air":6.6,"gd":0,"pj":0,"ml":0,"dg":3.8,"g":0}],"guard":[{"👁 Reads your guard":4,"👁 Reads your dodges":2},{"air":0,"gd":3.2,"pj":0,"ml":0,"dg":7,"g":0}],"swing":[{"👁 Reads your swings":1,"👁 Reads your dodges":2},{"air":0,"gd":0,"pj":0,"ml":30.2,"dg":2.2,"g":0}]}
+S2_perf              {"race2":[0.053,6.22],"volley2":[0.118,2.3],"volley4":[0.055,1.73],"soccer2":[0.067,3.7],"soccer4":[0.063,4.89]}
+K_noStall            {"n":12,"bad":[]}
+S2_split             {"split":1,"joined":true,"SPLIT":0}
+K_run                {"bad":[],"sel":["run","Start Expedition"],"start":["path",3,true],"kinds":"fight,elite,boss,rest","end":[null,1,1,"Choose your way"],"best":{"score":69404,"wins":14,"cls":"brawler","act":3},"ach":true,"cleared":null,"junk":null}
+K_radar              {"none":0,"pure":true,"left":[["11m",48,298]],"up":[["7m",600,138]],"two":[["15m",1152,338],["16m",1152,446]],"dead":1,"zoom":0,"split":0}
+K_looks              {"bad":[null,null,null,null],"good":{"c":"#2dd4bf","t":"sparks","n":"","p":""},"look":[true,true,true,true]}
+K_guard              {"perfect":[0,true],"block":[3,70,1],"behind":8,"brk":[true,0,1],"regen":true,"rooted":true}
+K_oldReplay          {"0":0,"1":1}
+K_neutral            {"n":30,"bad":[]}
+K_names              15
+K_runLose            [null,1,null,"The run ends here"]
+S2_raceBo3           {"state":"over","wins":[0,2],"rs":["0-0","0-1"],"txt":"🏆 P2 wins the race! (2 rounds)","acc":"P1 Ninja🏁 0rounds won🌀 0resets in the last roundP2 Tank🏁 2rounds won🌀 0reset"}
+K_breaker            {"full":[true,10,false,true],"poor":[false,40,true,false],"one":[false,80,true,false],"guarding":0}
+K_loopGuard          {"r":[false,false,true],"logs":1,"fixed":2}
+K_riseOnce           {"a":"su","b":"sa","cd":190,"reset":0}
+K_heal               {"hp":59,"rooted":true,"free":true}
+K_runFall            {"back":[60,true,true,"play"],"law":-1,"low":[false,"play"],"phoenix":[true,40,true],"rival":[false,"play"]}
+K_quickRematch       ["over","","count","ninja,tank",2,"0,0,0,0"]
+S2_quit              {"race2":["over","🏁 Not enough players left: ma"],"volley2":["over","🏁 Not enough players left: ma"],"volley4":["over","🏁 Not enough players left: ma"],"soccer2":["over","🏁 Not enough players left: ma"],"soccer4":["over","🏁 Not enough players left: ma"]}
+K_runDraw            ["fight",77,true,"count",77]
+K_balGate            {"old":[85,30,6],"now":[106,21,8],"same":true,"diff":true,"rep":[85,85,106],"after":true}
+K_bestOf5            {"three":[2,2,2],"five":[3,3,3],"code":3,"rep":3,"btn":["","Best of 3"],"after":"Best of 5","live":3}
+K_throw              {"guard":[9,1],"parry":[9,1],"air":[0,1],"far":[0,1]}
+K_di                 {"up":[-0.2808501379643758,4.4637538110237074e-10,5],"dn":[0.28085013796437575,4.4637538110237074e-10],"left":[-3.706386241187186,-11.41326863950722],"cap":[-2.001675242302324,-16,5],"same":true,"bits":[9,6],"off":[0,0]}
+K_adaptCarry         {"kept":4,"fresh":0}
+K_upgrades           {"base":10,"dmg":12,"fst":16,"fin":13,"finBase":10,"life":54,"arm":8,"spk":2,"rev":[true,40,0],"stats":[45,1,1.12],"cd":0.64,"thr":25,"pgh":46}
